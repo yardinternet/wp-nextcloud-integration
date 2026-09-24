@@ -1,11 +1,11 @@
 {
-	"name": "yard/skeleton-package",
+	"name": "yard/wp-nextcloud-intergration",
 	"type": "package",
-	"description": ":package_description",
+	"description": "Connects Nextcloud to the WordPress file manager",
 	"license": "MIT",
 	"support": {
-		"source": "https://github.com/yardinternet/skeleton-package",
-		"issues": "https://github.com/yardinternet/skeleton-package/issues"
+		"source": "https://github.com/yardinternet/wp-nextcloud-intergration",
+		"issues": "https://github.com/yardinternet/wp-nextcloud-intergration/issues"
 	},
 	"config": {
 		"sort-packages": true,
@@ -33,12 +33,12 @@
 	},
 	"autoload": {
 		"psr-4": {
-			"Yard\\SkeletonPackage\\": "src/"
+			"Yard\\Nextcloud\\": "src/"
 		}
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"Yard\\SkeletonPackage\\Tests\\": "tests/"
+			"Yard\\Nextcloud\\Tests\\": "tests/"
 		}
 	},
 	"scripts": {
@@ -60,7 +60,7 @@
 	"extra": {
 		"acorn": {
 			"providers": [
-				"Yard\\SkeletonPackage\\SkeletonPackageServiceProvider"
+				"Yard\\Nextcloud\\NextcloudServiceProvider"
 			]
 		}
 	}

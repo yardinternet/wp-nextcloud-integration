@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-namespace Yard\SkeletonPackage;
+namespace Yard\Nextcloud;
 
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
-use Yard\SkeletonPackage\Console\ExampleCommand;
+use Yard\Nextcloud\Console\NextcloudCommand;
 
-class SkeletonPackageServiceProvider extends PackageServiceProvider
+class NextcloudServiceProvider extends PackageServiceProvider
 {
 	public function configurePackage(Package $package): void
 	{
 		$package
-			->name('skeleton-package')
+			->name('wp-nextcloud-intergration')
 			->hasConfigFile()
 			->hasViews()
-			->hasCommand(ExampleCommand::class);
+			->hasCommand(NextcloudCommand::class);
 	}
 
 	public function packageRegistered(): void
 	{
-		$this->app->singleton(Example::class, fn () => new Example($this->app));
+		$this->app->singleton(Nextcloud::class, fn () => new Nextcloud($this->app));
 	}
 
 	public function packageBooted(): void
 	{
-		$this->app->make(Example::class);
+		$this->app->make(Nextcloud::class);
 	}
 }
