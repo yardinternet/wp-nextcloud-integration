@@ -15,33 +15,6 @@ class Nextcloud
 	 */
 	public function __construct(protected Application $app)
 	{
-	}
 
-	/**
-	 * Retrieve a random inspirational quote.
-	 */
-	public function getQuote(): string
-	{
-		$quotes = config('wp-nextcloud-intergration.quotes');
-
-		Assert::isArray($quotes);
-
-		$quote = Arr::random(
-			$quotes
-		);
-
-		Assert::string($quote);
-
-		return $quote;
-	}
-
-	/**
-	 * Retrieve a post content.
-	 */
-	public function getPostContent(int $postId): string
-	{
-		$post = \get_post($postId);
-
-		return  $post ? $post->post_content : 'Post not found';
 	}
 }
