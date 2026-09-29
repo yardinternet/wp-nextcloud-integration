@@ -32,7 +32,8 @@ class NextcloudServiceProvider extends PackageServiceProvider
 		$this->app->make(Nextcloud::class);
 	}
 
-	private function registerHooksPackage(): void {
+	private function registerHooksPackage(): void
+	{
 		$registrar = new Registrar($this->hooks);
 		$registrar->registerHooks();
 	}

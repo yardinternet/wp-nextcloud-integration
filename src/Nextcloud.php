@@ -13,6 +13,5 @@ class Nextcloud
 	 */
 	public function __construct(protected Application $app)
 	{
-
 	}
 }
