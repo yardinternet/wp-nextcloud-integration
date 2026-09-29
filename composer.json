@@ -20,6 +20,8 @@
 	"require": {
 		"php": ">=8.2",
 		"roots/acorn": "^5.1",
+		"sabre/dav": "^4.7",
+		"spatie/laravel-data": "^4.23",
 		"spatie/laravel-package-tools": "^1.93",
 		"yard/wp-hook-registrar": "^2.0"
 	},
