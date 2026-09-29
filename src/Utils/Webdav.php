@@ -6,6 +6,7 @@ namespace Yard\Nextcloud\Utils;
 
 use Sabre\DAV\Client;
 use Yard\Nextcloud\Data\Directory;
+use Yard\Nextcloud\Data\FileData;
 
 class Webdav
 {
@@ -65,5 +66,10 @@ class Webdav
 			...$currentDir,
 			'files' => $sanitizedPropsList,
 		]);
+	}
+
+	public function getAsset(string $filepath): FileData
+	{
+		return FileData::from($this->client->request('GET', $filepath));
 	}
 }

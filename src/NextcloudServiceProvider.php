@@ -18,7 +18,8 @@ class NextcloudServiceProvider extends PackageServiceProvider
 	{
 		$package
 			->name('wp-nextcloud-intergration')
-			->hasConfigFile();
+			->hasConfigFile()
+			->hasRoute('web');
 	}
 
 	public function packageRegistered(): void

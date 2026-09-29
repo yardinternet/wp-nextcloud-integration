@@ -1,0 +1,18 @@
+<?php
+
+namespace Yard\Nextcloud\Data;
+
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Data;
+
+class FileData extends Data {
+	public string $body;
+	public int $statusCode;
+
+	#[MapInputName('headers.content-type')]
+	public array $mimeTypes;
+
+	public function getMimeType(): string {
+		return $this->mimeTypes[0] ?? '';
+	}
+}
