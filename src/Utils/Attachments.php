@@ -55,9 +55,14 @@ class Attachments {
 		], true);
 	}
 
-	public function getAttachmentFromFileId(string $fileId, int $authorId = -1, int $limit = 1): \WP_Post
+	/**
+	 * @param string $fileId the Nextcloud file ID
+	 * @param int $authorId the bot user that owns WebDav files
+	 * @return \WP_Post|null attachment or null when not found
+	 */
+	public function getAttachmentByFileId(string $fileId, int $authorId = -1): \WP_Post|null
 	{
-		return $this->getAttachmentsByFileIds([$fileId], $authorId, $limit)[0];
+		return $this->getAttachmentsByFileIds([$fileId], $authorId, 1)[0] ?? null;
 	}
 
 	public function getAttachmentsByFileIds(array $fileIds, int $authorId = -1, int $limit = -1): array {
