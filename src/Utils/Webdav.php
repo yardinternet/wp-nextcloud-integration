@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yard\Nextcloud\Utils;
 
 use Sabre\DAV\Client;
+use SimpleXMLElement;
+use Spatie\ArrayToXml\ArrayToXml;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\FileData;
 
@@ -24,10 +26,14 @@ class Webdav
 		return Webdav::$webdav ?? new Webdav();
 	}
 
+	private function getUserPathDav(string $path): string {
+		return config('wp-nextcloud-intergration.webdav.userPath', 'files/admin/') . $path;
+	}
+
 	public function getDirectoryContent(string $directory): Directory
 	{
 		// request data
-		$props = $this->client->propFind($directory, [
+		$props = $this->client->propFind($this->getUserPathDav($directory), [
 			'{DAV:}getcontenttype',
 			'{DAV:}getlastmodified',
 			'{http://owncloud.org/ns}checksums',
@@ -68,8 +74,61 @@ class Webdav
 		]);
 	}
 
-	public function getAsset(string $filepath): FileData
+	/**
+	 * @param string $fileId Nextcloud fileId
+	 * @return string absolute path to file or empty string if not found
+	 */
+	public function getAbsoluteAssetPathFromFileId(string $fileId): string
 	{
-		return FileData::from($this->client->request('GET', $filepath));
+		// search query
+		$body = [
+			'd:basicsearch' => [
+				'd:select' => [
+					'd:prop' => [
+						'd:displayname' => ''
+					],
+				],
+				'd:from' => [
+					'd:scope' => [
+						'd:href' => config('wp-nextcloud-intergration.webdav.userPath', 'files/admin/'),
+						'd:depth' => '1',
+					],
+				],
+				'd:where' => [
+					'd:eq' => [
+						'd:prop' => [
+							'oc:fileid' => '',
+						],
+						'd:literal' => $fileId,
+					],
+				],
+			],
+		];
+
+		$xmlString = ArrayToXml::convert($body, [
+			'rootElementName' => 'd:searchrequest',
+			'_attributes' => [
+				'xmlns:d' => 'DAV:',
+				'xmlns:oc' => 'http://owncloud.org/ns',
+			],
+		]);
+
+		$searchResult = $this->client->request('SEARCH', 'https://nextcloud.yard.nl/remote.php/dav/', $xmlString, [
+			'content-Type' => 'text/xml',
+		]);
+
+		$xmlData = $searchResult['body'] ?? '';
+
+		if ($xmlData === '')
+			return '';
+
+		xml_parse_into_struct(xml_parser_create(), $xmlData, $xmlDataArray);
+
+		return collect($xmlDataArray)->first(fn(array $tags) => $tags['tag'] === "D:HREF")['value'] ?? '';
+	}
+
+	public function getAsset(string $filepath, bool $absolutePath = false): FileData
+	{
+		return FileData::from($this->client->request('GET', $absolutePath ? $filepath : $this->getUserPathDav($filepath)));
 	}
 }

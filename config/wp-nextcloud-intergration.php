@@ -12,6 +12,7 @@ return [
 			'baseUri' => env('WEBDAV_BASE_URI', ''), // should have a trailing /
 			'userName' => env('WEBDAV_USERNAME', ''),
 			'password' => env('WEBDAV_PASSWORD', ''),
-		]
+		],
+		'userPath' => env('WEBDAV_USER_PATH', ''),
 	]
 ];
