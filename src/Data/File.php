@@ -25,6 +25,7 @@ class File extends Data {
 	public \DateTime $lastModified;
 
 	public function getFileName(): string {
-		return end(explode('/', $this->path));
+		$explodedPath = explode('/', $this->path);
+		return end($explodedPath);
 	}
 }
