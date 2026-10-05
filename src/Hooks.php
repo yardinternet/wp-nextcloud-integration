@@ -9,11 +9,28 @@ use Yard\Nextcloud\Utils\Attachments;
 use Yard\Nextcloud\Utils\Webdav;
 
 class Hooks {
+
+	/**
+	 * Every attachment has a '_wp_attached_file' meta field. The value is relative.
+	 * This is why the Attachments class sets it to a placeholder value (see config: attachment_file_path_tmp_placeholder).
+	 *
+	 * This value must be replaced by the proper URL (the asset endpoint)
+	 */
 	#[Filter('wp_get_attachment_url')]
 	public function setViewingUrl(string $url, int $attachment_id ): string
 	{
-		// @TODO: omzetten naar rout url, check $attachment_id op Nextcloud
-		return $url;
+		$explodedUrl = explode('/', $url);
+		$fileName = end($explodedUrl);
+
+		if ($fileName !== config('wp-nextcloud-intergration.attachment_file_path_tmp_placeholder', 'NEXTCLOUD'))
+			return $url;
+
+		$attachment = get_post($attachment_id);
+
+		if ($attachment === null)
+			return $url;
+
+		return route('asset', $attachment?->post_name ?? '');
 	}
 
 

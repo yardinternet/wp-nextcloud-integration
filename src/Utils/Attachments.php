@@ -32,17 +32,13 @@ class Attachments {
 		return Attachments::$attachments ?? new Attachments();
 	}
 
-	public function getAttachments(int $attachmentId): array {
-		dd('here');
-	}
-
 	/**
 	 * @param File $file file to
 	 * @return int Attachment ID
 	 */
 	public function createVirtualWebDavAttachment(File $file): int
 	{
-		return wp_insert_post([
+		$postId = wp_insert_post([
 			'post_author' => $this->nextcloudBotUserId,
 			'guid' => route('asset', $file->id),
 			'post_mime_type' => $file->mimeType,
@@ -53,6 +49,11 @@ class Attachments {
 			'post_type' => 'attachment',
 			'post_status' => 'inherit',
 		], true);
+
+		// set file path placeholder
+		add_post_meta($postId, '_wp_attached_file', config('wp-nextcloud-intergration.attachment_file_path_tmp_placeholder', 'NEXTCLOUD'));
+
+		return $postId;
 	}
 
 	/**
