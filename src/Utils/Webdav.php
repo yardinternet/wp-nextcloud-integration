@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yard\Nextcloud\Utils;
 
 use Sabre\DAV\Client;
-use SimpleXMLElement;
 use Spatie\ArrayToXml\ArrayToXml;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\FileData;
@@ -26,7 +25,8 @@ class Webdav
 		return Webdav::$webdav ?? new Webdav();
 	}
 
-	private function getUserPathDav(string $path): string {
+	private function getUserPathDav(string $path): string
+	{
 		return config('wp-nextcloud-intergration.webdav.userPath', 'files/admin/') . $path;
 	}
 
@@ -76,6 +76,7 @@ class Webdav
 
 	/**
 	 * @param string $fileId Nextcloud fileId
+	 *
 	 * @return string absolute path to file or empty string if not found
 	 */
 	public function getAbsoluteAssetPathFromFileId(string $fileId): string
@@ -85,7 +86,7 @@ class Webdav
 			'd:basicsearch' => [
 				'd:select' => [
 					'd:prop' => [
-						'd:displayname' => ''
+						'd:displayname' => '',
 					],
 				],
 				'd:from' => [
@@ -119,12 +120,13 @@ class Webdav
 
 		$xmlData = $searchResult['body'] ?? '';
 
-		if ($xmlData === '')
+		if ('' === $xmlData) {
 			return '';
+		}
 
 		xml_parse_into_struct(xml_parser_create(), $xmlData, $xmlDataArray);
 
-		return collect($xmlDataArray)->first(fn(array $tags) => $tags['tag'] === "D:HREF")['value'] ?? '';
+		return collect($xmlDataArray)->first(fn (array $tags) => 'D:HREF' === $tags['tag'])['value'] ?? '';
 	}
 
 	public function getAsset(string $filepath, bool $absolutePath = false): FileData
