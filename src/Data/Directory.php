@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yard\Nextcloud\Data;
 
 use Illuminate\Support\Collection;
@@ -10,7 +12,8 @@ use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
-class Directory extends Data {
+class Directory extends Data
+{
 	#[MapInputName('{http://owncloud.org/ns}id')]
 	public string $id;
 	#[MapInputName('{DAV:}getlastmodified')]

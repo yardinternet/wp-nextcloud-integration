@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yard\Nextcloud\Data;
 
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -9,7 +11,8 @@ use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
-class File extends Data {
+class File extends Data
+{
 	#[MapInputName('{http://owncloud.org/ns}id')]
 	public string $id;
 
@@ -24,8 +27,10 @@ class File extends Data {
 	#[WithTransformer(DateTimeInterfaceTransformer::class, format: DATE_RFC7231)]
 	public \DateTime $lastModified;
 
-	public function getFileName(): string {
+	public function getFileName(): string
+	{
 		$explodedPath = explode('/', $this->path);
+
 		return end($explodedPath);
 	}
 }

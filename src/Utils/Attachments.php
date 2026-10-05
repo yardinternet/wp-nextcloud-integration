@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yard\Nextcloud\Utils;
 
 use Yard\Nextcloud\Data\File;
 
-class Attachments {
+class Attachments
+{
 	private static Attachments $attachments;
 
 	private int $nextcloudBotUserId;
@@ -18,11 +21,13 @@ class Attachments {
 		$this->createNextcloudBotUser();
 	}
 
-	private function createNextcloudBotUser() {
+	private function createNextcloudBotUser()
+	{
 		$this->nextcloudBotUserId = username_exists($this->nextcloudBotUsername);
 
-		if ($this->nextcloudBotUserId)
+		if ($this->nextcloudBotUserId) {
 			return;
+		}
 
 		$this->nextcloudBotUserId = wp_create_user($this->nextcloudBotUsername, wp_generate_password(32));
 	}
@@ -34,6 +39,7 @@ class Attachments {
 
 	/**
 	 * @param File $file file to
+	 *
 	 * @return int Attachment ID
 	 */
 	public function createVirtualWebDavAttachment(File $file): int
@@ -59,6 +65,7 @@ class Attachments {
 	/**
 	 * @param string $fileId the Nextcloud file ID
 	 * @param int $authorId the bot user that owns WebDav files
+	 *
 	 * @return \WP_Post|null attachment or null when not found
 	 */
 	public function getAttachmentByFileId(string $fileId, int $authorId = -1): \WP_Post|null
@@ -66,9 +73,11 @@ class Attachments {
 		return $this->getAttachmentsByFileIds([$fileId], $authorId, 1)[0] ?? null;
 	}
 
-	public function getAttachmentsByFileIds(array $fileIds, int $authorId = -1, int $limit = -1): array {
-		if ($authorId < 0)
+	public function getAttachmentsByFileIds(array $fileIds, int $authorId = -1, int $limit = -1): array
+	{
+		if (0 > $authorId) {
 			$authorId = $this->nextcloudBotUserId;
+		}
 
 		return get_posts([
 			'numberposts' => $limit,
@@ -78,10 +87,10 @@ class Attachments {
 		]);
 	}
 
-	public function getNonExistingFile(array $fileIds, int $authorId = -1): array {
-		$foundFiles = collect($this->getAttachmentsByFileIds($fileIds, $authorId))->map(fn(\WP_Post $post) => $post->post_name)->toArray();
+	public function getNonExistingFile(array $fileIds, int $authorId = -1): array
+	{
+		$foundFiles = collect($this->getAttachmentsByFileIds($fileIds, $authorId))->map(fn (\WP_Post $post) => $post->post_name)->toArray();
 
 		return array_diff($fileIds, $foundFiles);
 	}
-
 }
