@@ -3,6 +3,7 @@
 namespace Yard\Nextcloud;
 
 use Yard\Hook\Filter;
+use Yard\Nextcloud\Data\File;
 use Yard\Nextcloud\Utils\Attachments;
 use Yard\Nextcloud\Utils\Webdav;
 
@@ -19,14 +20,19 @@ class Hooks {
 	public function syncWebDavFiles(array $data, int $attachment_id): array {
 		$attachment = Attachments::getInstance();
 
-		$files = Webdav::getInstance()->getDirectoryContent('wordpress');
+		$files = collect(Webdav::getInstance()->getDirectoryContent('wordpress')->files);
 
-		foreach ($files->files as $file) {
-			if ($attachment->checkIfAttachmentExists($file))
-				continue;
+		// check witch files exist
+		$nonExistingFileIds = collect($attachment->getNonExistingFile($files->map(fn(File $file) => $file->id)->toArray()));
 
-			$attachment->createVirtualWebDavAttachment($file);
-		}
+		if ($nonExistingFileIds->isEmpty())
+			return $data;
+
+		// get File objects corresponding to id
+		$nonExistingFiles = $files->filter(fn(File $file) => $nonExistingFileIds->search($file->id));
+
+		// create non existing files
+		$nonExistingFiles->each(fn(File $file) => $attachment->createVirtualWebDavAttachment($file));
 
 		return $data;
 	}
