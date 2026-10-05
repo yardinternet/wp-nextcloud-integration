@@ -58,17 +58,20 @@ class Attachments {
 
 	public function checkIfAttachmentExists(File $file, int $authorId = -1): bool
 	{
+		return $this->getNonExistingFile([$file->id], $authorId);
+	}
+
+	public function getNonExistingFile(array $fileIds, int $authorId = -1): array {
 		if ($authorId < 0)
 			$authorId = $this->nextcloudBotUserId;
 
-		$posts = \get_posts([
+		$foundFiles = collect(\get_posts([
 			'author' => $authorId,
-			'numberposts' => 1,
 			'post_type' => 'attachment',
-			'post_name__in' => [$file->id],
-		]);
+			'post_name__in' => $fileIds,
+		]))->map(fn(\WP_Post $post) => $post->post_name)->toArray();
 
-		return count($posts) > 0;
+		return array_diff($fileIds, $foundFiles);
 	}
 
 }
