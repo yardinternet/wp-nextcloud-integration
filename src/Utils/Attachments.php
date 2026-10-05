@@ -44,22 +44,48 @@ class Attachments
 	 */
 	public function createVirtualWebDavAttachment(File $file): int
 	{
-		$postId = wp_insert_post([
+		$attachmentData = $this->getAttachmentInsertData($file);
+
+		$postId = wp_insert_post(array_merge($attachmentData, [
+			'post_content' => '',
+			'post_type' => 'attachment',
+			'post_status' => 'inherit'
+		]), true);
+
+		// set file path placeholder
+		add_post_meta($postId, '_wp_attached_file', config('wp-nextcloud-intergration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD'));
+
+		// Add hash to easly determin if data has changed
+		add_post_meta($postId, config('wp-nextcloud-intergration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), $this->getAttachmentHash(null, $attachmentData));
+
+		return $postId;
+	}
+
+	private function getAttachmentInsertData(File $file): array
+	{
+		return [
 			'post_author' => $this->nextcloudBotUserId,
 			'guid' => route('asset', $file->id),
 			'post_mime_type' => $file->mimeType,
 			'post_title' => $file->getFileName(),
 			'post_name' => $file->id,
 			'post_date' => $file->lastModified->format('Y-m-d H:i:s'),
-			'post_content' => '',
-			'post_type' => 'attachment',
-			'post_status' => 'inherit',
-		], true);
+		];
+	}
 
-		// set file path placeholder
-		add_post_meta($postId, '_wp_attached_file', config('wp-nextcloud-intergration.attachment_file_path_tmp_placeholder', 'NEXTCLOUD'));
+	public function getAttachmentHash(File|null $file, array $insertData = []): string {
+		$data = $insertData;
 
-		return $postId;
+		if ($file !== null)
+			$data = $this->getAttachmentInsertData($file);
+
+		return hash('crc32', json_encode($data));
+	}
+
+	// Checks whatever the given hash is the same as the stored hash
+	public function isHashValid(\WP_Post $post, string $hash): bool
+	{
+		return get_post_meta($post->ID, config('wp-nextcloud-intergration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), true) === $hash;
 	}
 
 	/**
@@ -92,5 +118,18 @@ class Attachments
 		$foundFiles = collect($this->getAttachmentsByFileIds($fileIds, $authorId))->map(fn (\WP_Post $post) => $post->post_name)->toArray();
 
 		return array_diff($fileIds, $foundFiles);
+	}
+
+	public function getAttachments(int $authorId = -1, int $limit = -1): array
+	{
+		if (0 > $authorId) {
+			$authorId = $this->nextcloudBotUserId;
+		}
+
+		return get_posts([
+			'numberposts' => $limit,
+			'author' => $authorId,
+			'post_type' => 'attachment',
+		]);
 	}
 }
