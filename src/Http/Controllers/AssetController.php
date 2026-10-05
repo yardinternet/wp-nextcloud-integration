@@ -6,10 +6,9 @@ use Yard\Nextcloud\Utils\Webdav;
 
 class AssetController {
 	public function index(string $attachmentPostId) {
+		$filePath = Webdav::getInstance()->getAbsoluteAssetPathFromFileId($attachmentPostId);
+		$asset = Webdav::getInstance()->getAsset($filePath, true);
 
-		dd($wpAssetId);
-
-		$asset = Webdav::getInstance()->getAsset('wordpress/Yard-3.jpg');
 		return response($asset->body, $asset->statusCode)->header('Content-Type', $asset->getMimeType());
 	}
 }
