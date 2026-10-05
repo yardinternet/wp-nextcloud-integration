@@ -66,6 +66,7 @@ class Attachments {
 			$authorId = $this->nextcloudBotUserId;
 
 		$foundFiles = collect(\get_posts([
+			'numberposts' => -1,
 			'author' => $authorId,
 			'post_type' => 'attachment',
 			'post_name__in' => $fileIds,
