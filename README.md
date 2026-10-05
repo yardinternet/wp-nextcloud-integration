@@ -6,8 +6,6 @@
 [![Code Coverage Badge](https://github.com/yardinternet/wp-nextcloud-intergration/blob/badges/coverage.svg)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/badges.yml)
 [![Lines of Code Badge](https://github.com/yardinternet/wp-nextcloud-intergration/blob/badges/lines-of-code.svg)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/badges.yml)
 
-
-
 ## Requirements
 
 - [Sage](https://github.com/roots/sage) >= 10.0
@@ -37,6 +35,15 @@ To install this package using Composer, follow these steps:
     ```shell
     wp acorn package:discover
     ```
+   
+4. Add the required fields to your .env file
+
+    ```.env
+    WEBDAV_BASE_URI=https://nextcloud.domain.nl/remote.php/dav/
+    WEBDAV_USER_PATH=files/user/
+    WEBDAV_USERNAME=
+    WEBDAV_PASSWORD=
+    ```
 
 You can publish the config file with:
 
@@ -46,17 +53,7 @@ wp acorn vendor:publish --provider="Yard\Nextcloud\NextcloudServiceProvider"
 
 ## Usage
 
-From a Blade template:
-
-```blade
-@include('wp-nextcloud-intergration::nextcloud')
-```
-
-From WP-CLI:
-
-```shell
-wp acorn nextcloud
-```
+The package should work out of the box. 
 
 ## About us
 
