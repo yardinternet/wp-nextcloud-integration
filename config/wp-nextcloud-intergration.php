@@ -15,5 +15,9 @@ return [
 		],
 		'userPath' => env('WEBDAV_USER_PATH', ''),
 	],
-	'attachment_file_path_tmp_placeholder' => 'NEXTCLOUD',
+	'attachment' => [
+		'file_path_tmp_placeholder' => 'NEXTCLOUD',
+		'hash_meta_key_name' => '_webdav_attachment_hash',
+	],
+
 ];

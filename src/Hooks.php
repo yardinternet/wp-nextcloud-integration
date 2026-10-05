@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud;
 
+use Illuminate\Support\Collection;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Data\File;
@@ -27,7 +28,7 @@ class Hooks
 		$explodedUrl = explode('/', $url);
 		$fileName = end($explodedUrl);
 
-		if (config('wp-nextcloud-intergration.attachment_file_path_tmp_placeholder', 'NEXTCLOUD') !== $fileName) {
+		if (config('wp-nextcloud-intergration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD') !== $fileName) {
 			return $url;
 		}
 
@@ -40,11 +41,25 @@ class Hooks
 		return route('asset', $attachment?->post_name ?? '');
 	}
 
-	// runs when media library is opened
-	#[Action('media_upload_tabs')]
-	public function uploadWebDavMedia(): void
+	/**
+	 * Runs when media library or post is opened
+	 * Using 'pre_get_posts' instead of 'admin_enqueue_scripts' because the changes made in the hook (by checkExistingWebDavAttachments, uploadWebDavMedia)
+	 * will not be directly applied when using 'admin_enqueue_scripts', this because get_post (get attachments) query has already run.
+	 */
+	#[Action('pre_get_posts')]
+	public function adminEnqueueScripts(\WP_Query $query): void
 	{
-		$attachment = Attachments::getInstance();
+		global $pagenow;
+
+		if ( is_admin() && $query->is_main_query() && ('upload.php' === $pagenow | 'post.php' === $pagenow) ) {
+			$attachment = Attachments::getInstance();
+			$this->checkExistingWebDavAttachments($attachment);
+			$this->uploadWebDavMedia($attachment);
+		}
+	}
+
+	private function uploadWebDavMedia(Attachments $attachment): void
+	{
 		$files = collect(Webdav::getInstance()->getDirectoryContent('wordpress')->files);
 
 		// check witch files exist
@@ -59,6 +74,26 @@ class Hooks
 
 		// create non-existing files
 		$nonExistingFiles->each(fn (File $file) => $attachment->createVirtualWebDavAttachment($file));
+	}
+
+
+	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
+	private function checkExistingWebDavAttachments(Attachments $attachment)
+	{
+		$files = collect(Webdav::getInstance()->getDirectoryContent('wordpress')->files);
+		$attachmentPosts = $attachment->getAttachments();
+
+		foreach ($attachmentPosts as $attachmentPost) {
+			$file = $files->first(fn (File $file) => $file->id === $attachmentPost->post_name);
+
+			$hash = $attachment->getAttachmentHash($file);
+
+			if ($attachment->isHashValid($attachmentPost, $hash))
+				continue;
+
+			// Delete invalid Attachment
+			wp_delete_post($attachmentPost->ID, true);
+		}
 	}
 
 	#[Action('delete_attachment')]
