@@ -39,7 +39,7 @@ class Hooks
 
 	// runs when media library is opened
 	#[Action('media_upload_tabs')]
-	public function mediaUploadTabs(): void
+	public function uploadWebDavMedia(): void
 	{
 		$attachment = Attachments::getInstance();
 		$files = collect(Webdav::getInstance()->getDirectoryContent('wordpress')->files);
