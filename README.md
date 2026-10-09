@@ -7,12 +7,12 @@
 [![Lines of Code Badge](https://github.com/yardinternet/wp-nextcloud-intergration/blob/badges/lines-of-code.svg)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/badges.yml)
 
 This package for WordPress (Sage & Acorn) loads files from Nextcloud (WebDav) directly into the Wordpress media library.
-The files are not copied and are not stored on the webserver (unless caching is enabled). Media served trough a facade route, the URI path of witch you can define in the config.
+The files are not copied and are not stored on the webserver (unless caching is enabled). Media is served through a facade route whose URI path can be defined in the configuration.
 
 ## Requirements
 
 - [Sage](https://github.com/roots/sage) >= 10.0
-- [Acorn](https://github.com/roots/acorn) >= 4.0
+- [Acorn](https://github.com/roots/acorn) >= 5.0
 
 ## Installation
 
