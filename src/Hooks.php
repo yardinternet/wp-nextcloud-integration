@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud;
 
-use Illuminate\Support\Collection;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Data\File;
@@ -51,7 +50,7 @@ class Hooks
 	{
 		global $pagenow;
 
-		if ( is_admin() && $query->is_main_query() && ('upload.php' === $pagenow | 'post.php' === $pagenow) ) {
+		if (is_admin() && $query->is_main_query() && ('upload.php' === $pagenow | 'post.php' === $pagenow)) {
 			$attachment = Attachments::getInstance();
 			$this->checkExistingWebDavAttachments($attachment);
 			$this->uploadWebDavMedia($attachment);
@@ -76,7 +75,6 @@ class Hooks
 		$nonExistingFiles->each(fn (File $file) => $attachment->createVirtualWebDavAttachment($file));
 	}
 
-
 	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
 	private function checkExistingWebDavAttachments(Attachments $attachment)
 	{
@@ -88,8 +86,9 @@ class Hooks
 
 			$hash = $attachment->getAttachmentHash($file);
 
-			if ($attachment->isHashValid($attachmentPost, $hash))
+			if ($attachment->isHashValid($attachmentPost, $hash)) {
 				continue;
+			}
 
 			// Delete invalid Attachment
 			wp_delete_post($attachmentPost->ID, true);
@@ -97,18 +96,22 @@ class Hooks
 	}
 
 	#[Action('pre_post_update')]
-	public function editAttachment(int $post_id, array $data): void {
-		if (false === $this->isPostWebDavAttachment($post_id))
+	public function editAttachment(int $post_id, array $data): void
+	{
+		if (false === $this->isPostWebDavAttachment($post_id)) {
 			return;
+		}
 
 		\wp_trigger_error('deleteAttachment', __('It is not allowed to edit Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-intergration'));
 	}
 
 	// Deleting and editing WebDav files is not allowed, so delete that option
 	#[Filter('media_row_actions')]
-	public function mediaRowOption(array $actions, \WP_Post $post, bool $detached): array {
-		if (false === $this->isPostWebDavAttachment($post->ID))
+	public function mediaRowOption(array $actions, \WP_Post $post, bool $detached): array
+	{
+		if (false === $this->isPostWebDavAttachment($post->ID)) {
 			return $actions;
+		}
 
 		unset($actions['edit']);
 		unset($actions['delete']);
