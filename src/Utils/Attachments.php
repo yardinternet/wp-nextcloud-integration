@@ -39,6 +39,7 @@ class Attachments
 
 	/**
 	 * @param File $file file to
+	 *
 	 * @return int Attachment ID
 	 */
 	public function createVirtualWebDavAttachment(File $file): int

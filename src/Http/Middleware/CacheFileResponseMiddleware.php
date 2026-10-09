@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Yard\Nextcloud\Http\Middleware;
 
 use Closure;
@@ -7,34 +9,37 @@ use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
-
-class CacheFileResponseMiddleware {
-
+class CacheFileResponseMiddleware
+{
 	public function __construct(
 		protected Filesystem $filesystem
-	) {}
+	) {
+	}
 
 	public function handle(Request $request, Closure $next): Response
 	{
 		// skip if caching is off
-		if (config('wp-nextcloud-intergration.caching.enabled', true) === false)
+		if (config('wp-nextcloud-intergration.caching.enabled', true) === false) {
 			return $next($request);
+		}
 
 		$cacheFileName = $request->path() . '.cache';
 		$cachedData = $this->getCachedFile($cacheFileName);
 
-		if (null !== $cachedData)
+		if (null !== $cachedData) {
 			return response($cachedData['content'], Response::HTTP_OK)->header('Content-Type', $cachedData['contentType']);
+		}
 
 		// run request function
 		$response = $next($request);
 
 		// store response as cache if Response is 200
-		if ($response->status() === Response::HTTP_OK)
+		if ($response->status() === Response::HTTP_OK) {
 			$this->filesystem->put($cacheFileName, json_encode([
-				"content" => base64_encode($response->content() ?? ''),
-				"contentType" => $response->headers->get('Content-Type'),
+				'content' => base64_encode($response->content() ?? ''),
+				'contentType' => $response->headers->get('Content-Type'),
 			]));
+		}
 
 		return $response;
 	}
@@ -44,8 +49,9 @@ class CacheFileResponseMiddleware {
 		$getCachedData = $this->filesystem->get($cacheFileName);
 		$getCachedData = json_decode($getCachedData);
 
-		if (null === $getCachedData)
+		if (null === $getCachedData) {
 			return null;
+		}
 
 		return [
 			'content' => base64_decode($getCachedData->content) ?: null,
