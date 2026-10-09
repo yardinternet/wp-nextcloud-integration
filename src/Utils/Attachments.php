@@ -49,7 +49,7 @@ class Attachments
 		$postId = wp_insert_post(array_merge($attachmentData, [
 			'post_content' => '',
 			'post_type' => 'attachment',
-			'post_status' => 'inherit'
+			'post_status' => 'inherit',
 		]), true);
 
 		// set file path placeholder
@@ -73,11 +73,13 @@ class Attachments
 		];
 	}
 
-	public function getAttachmentHash(File|null $file, array $insertData = []): string {
+	public function getAttachmentHash(File|null $file, array $insertData = []): string
+	{
 		$data = $insertData;
 
-		if ($file !== null)
+		if (null !== $file) {
 			$data = $this->getAttachmentInsertData($file);
+		}
 
 		return hash('crc32', json_encode($data));
 	}
