@@ -16,10 +16,15 @@ class CacheFileResponseMiddleware
 	) {
 	}
 
+	/**
+	 * @param Request $request HTTP request
+	 * @param Closure $next route function
+	 * @return Response route response
+	 */
 	public function handle(Request $request, Closure $next): Response
 	{
 		// skip if caching is off
-		if (config('wp-nextcloud-intergration.caching.enabled', true) === false) {
+		if (config('wp-nextcloud-intergration.caching.enabled', true) === false ) {
 			return $next($request);
 		}
 
@@ -38,23 +43,27 @@ class CacheFileResponseMiddleware
 			$this->filesystem->put($cacheFileName, json_encode([
 				'content' => base64_encode($response->content() ?? ''),
 				'contentType' => $response->headers->get('Content-Type'),
-			]));
+			]) ?: '');
 		}
 
 		return $response;
 	}
 
+	/**
+	 * @param string $cacheFileName filename
+	 * @return array<string, string>|null cached File data
+	 */
 	private function getCachedFile(string $cacheFileName): array|null
 	{
 		$getCachedData = $this->filesystem->get($cacheFileName);
-		$getCachedData = json_decode($getCachedData);
+		$getCachedData = json_decode($getCachedData ?? '');
 
 		if (null === $getCachedData) {
 			return null;
 		}
 
 		return [
-			'content' => base64_decode($getCachedData->content) ?: null,
+			'content' => base64_decode($getCachedData->content) ?: '',
 			'contentType' => $getCachedData->contentType ?? 'text/html',
 		];
 	}

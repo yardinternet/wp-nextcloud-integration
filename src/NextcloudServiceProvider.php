@@ -12,6 +12,7 @@ use Yard\Nextcloud\Http\Middleware\CacheFileResponseMiddleware;
 
 class NextcloudServiceProvider extends PackageServiceProvider
 {
+	/** @var array<class-string> */
 	private array $hooks = [
 		Hooks::class,
 	];

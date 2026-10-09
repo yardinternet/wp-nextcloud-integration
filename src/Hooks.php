@@ -37,7 +37,7 @@ class Hooks
 			return $url;
 		}
 
-		return route('asset', $attachment?->post_name);
+		return route('asset', $attachment->post_name);
 	}
 
 	/**
@@ -69,14 +69,14 @@ class Hooks
 		}
 
 		// get File objects corresponding to id
-		$nonExistingFiles = $files->filter(fn (File $file) => $nonExistingFileIds->search($file->id));
+		$nonExistingFiles = $files->filter(fn (File $file) => !!$nonExistingFileIds->search($file->id));
 
 		// create non-existing files
 		$nonExistingFiles->each(fn (File $file) => $attachment->createVirtualWebDavAttachment($file));
 	}
 
 	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
-	private function checkExistingWebDavAttachments(Attachments $attachment)
+	private function checkExistingWebDavAttachments(Attachments $attachment): void
 	{
 		$files = collect(Webdav::getInstance()->getDirectoryContent('wordpress')->files);
 		$attachmentPosts = $attachment->getAttachments();
@@ -95,6 +95,9 @@ class Hooks
 		}
 	}
 
+	/**
+	 * @param array<string, mixed> $data
+	 */
 	#[Action('pre_post_update')]
 	public function editAttachment(int $post_id, array $data): void
 	{
@@ -105,7 +108,11 @@ class Hooks
 		\wp_trigger_error('deleteAttachment', __('It is not allowed to edit Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-intergration'));
 	}
 
-	// Deleting and editing WebDav files is not allowed, so delete that option
+	/**
+	 * Deleting and editing WebDav files is not allowed, so delete that option
+	 * @param array<string, string> $actions
+	 * @return array<string, string>
+	 */
 	#[Filter('media_row_actions')]
 	public function mediaRowOption(array $actions, \WP_Post $post, bool $detached): array
 	{
