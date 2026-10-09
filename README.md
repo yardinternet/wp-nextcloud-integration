@@ -6,7 +6,8 @@
 [![Code Coverage Badge](https://github.com/yardinternet/wp-nextcloud-intergration/blob/badges/coverage.svg)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/badges.yml)
 [![Lines of Code Badge](https://github.com/yardinternet/wp-nextcloud-intergration/blob/badges/lines-of-code.svg)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/badges.yml)
 
-
+This package for WordPress (Sage & Acorn) loads files from Nextcloud (WebDav) directly into the Wordpress media library.
+The files are not copied and are not stored on the webserver (unless caching is enabled). Media served trough a facade route, the URI path of witch you can define in the config.
 
 ## Requirements
 
@@ -37,6 +38,15 @@ To install this package using Composer, follow these steps:
     ```shell
     wp acorn package:discover
     ```
+   
+4. Add the required fields to your .env file
+
+    ```.env
+    WEBDAV_BASE_URI=https://nextcloud.domain.nl/remote.php/dav/
+    WEBDAV_USER_PATH=files/user/
+    WEBDAV_USERNAME=
+    WEBDAV_PASSWORD=
+    ```
 
 You can publish the config file with:
 
@@ -46,17 +56,16 @@ wp acorn vendor:publish --provider="Yard\Nextcloud\NextcloudServiceProvider"
 
 ## Usage
 
-From a Blade template:
+The package should work out of the box. 
+But, make sure your webserver is allowed to reach your Nextcloud instance. 
 
-```blade
-@include('wp-nextcloud-intergration::nextcloud')
-```
+## Features
 
-From WP-CLI:
-
-```shell
-wp acorn nextcloud
-```
+- [x] Listing remote Nextcloud files in Wordpress media library.
+- [x] Checking for remote changes and automatically synchronize.
+- [x] Disabled all possibility to edit or remove synced files from within Wordpress (Nextcloud is the source of truth).
+- [x] Making files accessible through a facade route.
+- [x] Caching the response of this route, to reduce the load on the Webdav/Nextcloud server.
 
 ## About us
 

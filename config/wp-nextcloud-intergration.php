@@ -3,23 +3,53 @@
 declare(strict_types=1);
 
 return [
+	/*
+	 * URL path, visible, custom routs that serves the assets
+	 */
+	'asset_url' => '/webdav/asset',
 
 	/*
-	|--------------------------------------------------------------------------
-	| Nextcloud Package
-	|--------------------------------------------------------------------------
-	|
-	| Configuration files provide a great way to customize your package.
-	|
-	| In most cases, you should provide sane defaults and publishing the config
-	| should be optional.
-	|
-	| Here, we'll define a few inspirational quotes for use in our component
-	| and console command.
-	|
-	*/
+	 * The Wordpress user that 'owns' the files (the post entries) synced by this plugin
+	 */
+	'wordpress' => [
+		'nextcloud_bot_username' => 'nextcloud',
+	],
+	'webdav' => [
+		/*
+		 * Login details for WebDav/Nextcloud
+		 */
+		'login' => [
+			'baseUri' => env('WEBDAV_BASE_URI', ''), // should have a trailing /
+			'userName' => env('WEBDAV_USERNAME', ''),
+			'password' => env('WEBDAV_PASSWORD', ''),
+		],
 
-	'quotes' => [
-		'For every Sage there is an Acorn.',
+		/*
+		 *  Path to user in Nextcloud (e.g. admin user: files/admin/)
+		 */
+		'userPath' => env('WEBDAV_USER_PATH', ''),
+	],
+	'attachment' => [
+		/*
+		 * Value of '_wp_attached_file' meta entry of synced files
+		 */
+		'file_path_tmp_placeholder' => 'NEXTCLOUD',
+
+		/*
+		 * Name of meta key that stores Hash value of synced files
+		 */
+		'hash_meta_key_name' => '_webdav_attachment_hash',
+	],
+	'caching' => [
+		/*
+		 * Enable local (on webserver) caching of synced files.
+		 * This reduces the load on the Webdav/Nextcloud server.
+		 */
+		'enabled' => true,
+
+		/*
+		 * Laravel filesystem disk used to cache synced images
+		 */
+		'disk' => 'public',
 	],
 ];

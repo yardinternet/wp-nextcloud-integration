@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yard\Nextcloud\Utils;
+
+use Webmozart\Assert\Assert;
+use Yard\Nextcloud\Data\File;
+
+class Attachments
+{
+	private static Attachments $attachments;
+
+	private int $nextcloudBotUserId;
+	private string $nextcloudBotUsername;
+
+	private function __construct()
+	{
+		$this->nextcloudBotUsername = config('wp-nextcloud-intergration.wordpress.nextcloud_bot_username', 'nextcloud');
+
+		// create bot user, this account 'owns' all images synced using WebDav
+		$this->createNextcloudBotUser();
+	}
+
+	private function createNextcloudBotUser(): void
+	{
+		$this->nextcloudBotUserId = username_exists($this->nextcloudBotUsername) ?: -1;
+
+		if (0 <= $this->nextcloudBotUserId) {
+			return;
+		}
+
+		$createUserRes = wp_create_user($this->nextcloudBotUsername, wp_generate_password(32));
+		Assert::integer($createUserRes);
+		$this->nextcloudBotUserId = $createUserRes;
+	}
+
+	public static function getInstance(): Attachments
+	{
+		if (false === isset(Attachments::$attachments)) {
+			Attachments::$attachments = Attachments::$attachments ?? new Attachments();
+		}
+
+		return Attachments::$attachments;
+	}
+
+	/**
+	 * @param File $file file to
+	 *
+	 * @return int|null Attachment ID or null if failed to make an attechment
+	 */
+	public function createVirtualWebDavAttachment(File $file): int|null
+	{
+		$attachmentData = $this->getAttachmentInsertData($file);
+
+		$postId = wp_insert_post(array_merge($attachmentData, [
+			'post_content' => '',
+			'post_type' => 'attachment',
+			'post_status' => 'inherit',
+		]), true);
+
+		if (false === is_int($postId)) {
+			return null;
+		}
+
+		// set file path placeholder
+		$metaFieldFileCreateResult = add_post_meta($postId, '_wp_attached_file', config('wp-nextcloud-intergration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD'));
+
+		// Add hash to easly determin if data has changed
+		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-intergration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), $this->getAttachmentHash(null, $attachmentData));
+
+		if (false === $metaFieldFileCreateResult || false === $metaFieldHashCreateResult) {
+			return null;
+		}
+
+		return $postId;
+	}
+
+	/**
+	 * @param File $file the file
+	 *
+	 * @return array<string, mixed> array data to create WP attachment
+	 */
+	private function getAttachmentInsertData(File $file): array
+	{
+		return [
+			'post_author' => $this->nextcloudBotUserId,
+			'guid' => route('asset', $file->id),
+			'post_mime_type' => $file->mimeType,
+			'post_title' => $file->getFileName(),
+			'post_name' => $file->id,
+			'post_date' => $file->lastModified->format('Y-m-d H:i:s'),
+		];
+	}
+
+	/**
+	 * @param File|null $file the file
+	 * @param array<string, mixed> $insertData
+	 *
+	 * @return string hash of attachment
+	 */
+	public function getAttachmentHash(File|null $file, array $insertData = []): string
+	{
+		$data = $insertData;
+
+		if (null !== $file) {
+			$data = $this->getAttachmentInsertData($file);
+		}
+
+		return hash('crc32', json_encode($data) ?: '');
+	}
+
+	// Checks whatever the given hash is the same as the stored hash
+	public function isHashValid(\WP_Post $post, string $hash): bool
+	{
+		return get_post_meta($post->ID, config('wp-nextcloud-intergration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), true) === $hash;
+	}
+
+	/**
+	 * @param string $fileId the Nextcloud file ID
+	 * @param int $authorId the bot user that owns WebDav files
+	 *
+	 * @return \WP_Post|null attachment or null when not found
+	 */
+	public function getAttachmentByFileId(string $fileId, int $authorId = -1): \WP_Post|null
+	{
+		return $this->getAttachmentsByFileIds([$fileId], $authorId, 1)[0] ?? null;
+	}
+
+	/**
+	 * @param string[] $fileIds list of Nextcloud file ID's
+	 * @param int $authorId ID of WP user
+	 * @param int $limit number of attachments to return
+	 *
+	 * @return \WP_Post[] list of attachments corresponding to the given Nextcloud file ID's
+	 */
+	public function getAttachmentsByFileIds(array $fileIds, int $authorId = -1, int $limit = -1): array
+	{
+		if (0 > $authorId) {
+			$authorId = $this->nextcloudBotUserId;
+		}
+
+		return get_posts([
+			'numberposts' => $limit,
+			'author' => $authorId,
+			'post_type' => 'attachment',
+			'post_name__in' => $fileIds,
+		]);
+	}
+
+	/**
+	 * @param string[] $fileIds list of Nextcloud file ID's
+	 * @param int $authorId ID of WP user
+	 *
+	 * @return string[] list of File ID's are not in Wordpress but in the provided $fileIds
+	 */
+	public function getNonExistingFile(array $fileIds, int $authorId = -1): array
+	{
+		$foundFiles = collect($this->getAttachmentsByFileIds($fileIds, $authorId))->map(fn (\WP_Post $post) => $post->post_name)->toArray();
+
+		return array_diff($fileIds, $foundFiles);
+	}
+
+	/**
+	 * @param int $authorId ID of WP user
+	 * @param int $limit number of attachments to return
+	 *
+	 * @return \WP_Post[] list of attachment
+	 */
+	public function getAttachments(int $authorId = -1, int $limit = -1): array
+	{
+		if (0 > $authorId) {
+			$authorId = $this->nextcloudBotUserId;
+		}
+
+		return get_posts([
+			'numberposts' => $limit,
+			'author' => $authorId,
+			'post_type' => 'attachment',
+		]);
+	}
+}
