@@ -17,7 +17,7 @@ class Hooks
 
 	/**
 	 * Every attachment has a '_wp_attached_file' meta field. The value is relative.
-	 * This is why the Attachments class sets it to a placeholder value (see config: attachment_file_path_tmp_placeholder).
+	 * This is why the Attachments class sets it to a placeholder value.
 	 *
 	 * This value must be replaced by the proper URL (the asset endpoint)
 	 */
