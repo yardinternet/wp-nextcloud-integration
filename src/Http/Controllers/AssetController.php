@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud\Http\Controllers;
 
+use Illuminate\Http\Response;
 use Yard\Nextcloud\Utils\Attachments;
 use Yard\Nextcloud\Utils\Webdav;
 
 class AssetController
 {
-	public function index(string $attachmentPostId)
+	public function index(string $attachmentPostId): Response
 	{
 		$wpAttachment = Attachments::getInstance()->getAttachmentByFileId($attachmentPostId);
 
