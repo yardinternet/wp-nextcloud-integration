@@ -37,7 +37,7 @@ class Hooks
 			return $url;
 		}
 
-		return route('asset', $attachment?->post_name ?? '');
+		return route('asset', $attachment?->post_name);
 	}
 
 	/**

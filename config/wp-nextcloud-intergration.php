@@ -51,5 +51,5 @@ return [
 		 * Laravel filesystem disk used to cache synced images
 		 */
 		'disk' => 'public',
-	]
+	],
 ];
