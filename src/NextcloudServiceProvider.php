@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud;
 
+use Illuminate\Filesystem\FilesystemManager;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 use Yard\Hook\Registrar;
+use Yard\Nextcloud\Http\Middleware\CacheFileResponseMiddleware;
 
 class NextcloudServiceProvider extends PackageServiceProvider
 {
@@ -24,13 +26,12 @@ class NextcloudServiceProvider extends PackageServiceProvider
 
 	public function packageRegistered(): void
 	{
-		$this->app->singleton(Nextcloud::class, fn () => new Nextcloud($this->app));
+		$this->app->bind(CacheFileResponseMiddleware::class, fn () => new CacheFileResponseMiddleware($this->app->make(FilesystemManager::class)->disk(config('wp-nextcloud-intergration.caching.disk', 'public'))));
 		$this->registerHooksPackage();
 	}
 
 	public function packageBooted(): void
 	{
-		$this->app->make(Nextcloud::class);
 	}
 
 	private function registerHooksPackage(): void
