@@ -69,7 +69,7 @@ class Hooks
 		}
 
 		// get File objects corresponding to id
-		$nonExistingFiles = $files->filter(fn (File $file) => !!$nonExistingFileIds->search($file->id));
+		$nonExistingFiles = $files->filter(fn (File $file) => ! ! $nonExistingFileIds->search($file->id));
 
 		// create non-existing files
 		$nonExistingFiles->each(fn (File $file) => $attachment->createVirtualWebDavAttachment($file));
@@ -110,7 +110,9 @@ class Hooks
 
 	/**
 	 * Deleting and editing WebDav files is not allowed, so delete that option
+	 *
 	 * @param array<string, string> $actions
+	 *
 	 * @return array<string, string>
 	 */
 	#[Filter('media_row_actions')]

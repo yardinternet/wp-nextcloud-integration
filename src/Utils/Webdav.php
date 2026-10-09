@@ -22,8 +22,9 @@ class Webdav
 
 	public static function getInstance(): Webdav
 	{
-		if (false === isset(Webdav::$webdav))
+		if (false === isset(Webdav::$webdav)) {
 			Webdav::$webdav = Webdav::$webdav ?? new Webdav();
+		}
 
 		return Webdav::$webdav;
 	}
