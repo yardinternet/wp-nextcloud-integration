@@ -51,5 +51,10 @@ return [
 		 * Laravel filesystem disk used to cache synced images
 		 */
 		'disk' => 'public',
+
+		/*
+		 * Time (seconds) files need to be stored
+		 */
+		'max_age' => DAY_IN_SECONDS,
 	],
 ];

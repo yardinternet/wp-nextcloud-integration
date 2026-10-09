@@ -44,6 +44,7 @@ class CacheFileResponseMiddleware
 			$this->filesystem->put($cacheFileName, json_encode([
 				'content' => base64_encode($response->content() ?? ''),
 				'contentType' => $response->headers->get('Content-Type'),
+				'timestamp' => time(),
 			]) ?: '');
 		}
 
@@ -60,7 +61,7 @@ class CacheFileResponseMiddleware
 		$getCachedData = $this->filesystem->get($cacheFileName);
 		$getCachedData = json_decode($getCachedData ?? '');
 
-		if (null === $getCachedData) {
+		if (null === $getCachedData || config('wp-nextcloud-intergration.caching.max_age', DAY_IN_SECONDS) < (time() - $getCachedData['timestamp'])) {
 			return null;
 		}
 
