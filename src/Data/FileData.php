@@ -12,6 +12,7 @@ class FileData extends Data
 	public string $body;
 	public int $statusCode;
 
+	/** @var array<string> */
 	#[MapInputName('headers.content-type')]
 	public array $mimeTypes;
 

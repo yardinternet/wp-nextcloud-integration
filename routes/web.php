@@ -2,4 +2,6 @@
 
 declare(strict_types=1);
 
-Route::get(config('wp-nextcloud-intergration.asset_url') . '/{attachmentPostId}', [\Yard\Nextcloud\Http\Controllers\AssetController::class, 'index'])->name('asset');
+use Yard\Nextcloud\Http\Middleware\CacheFileResponseMiddleware;
+
+Route::get(config('wp-nextcloud-intergration.asset_url') . '/{attachmentPostId}', [\Yard\Nextcloud\Http\Controllers\AssetController::class, 'index'])->name('asset')->middleware(CacheFileResponseMiddleware::class);

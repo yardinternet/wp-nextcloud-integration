@@ -22,7 +22,11 @@ class Webdav
 
 	public static function getInstance(): Webdav
 	{
-		return Webdav::$webdav ?? new Webdav();
+		if (false === isset(Webdav::$webdav)) {
+			Webdav::$webdav = Webdav::$webdav ?? new Webdav();
+		}
+
+		return Webdav::$webdav;
 	}
 
 	private function getUserPathDav(string $path): string
@@ -126,7 +130,7 @@ class Webdav
 
 		xml_parse_into_struct(xml_parser_create(), $xmlData, $xmlDataArray);
 
-		return collect($xmlDataArray)->first(fn (array $tags) => 'D:HREF' === $tags['tag'])['value'] ?? '';
+		return collect((array) $xmlDataArray)->first(fn (array $tags) => 'D:HREF' === $tags['tag'])['value'] ?? '';
 	}
 
 	public function getAsset(string $filepath, bool $absolutePath = false): FileData
