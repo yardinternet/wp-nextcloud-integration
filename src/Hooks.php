@@ -59,7 +59,7 @@ class Hooks
 
 	private function uploadWebDavMedia(Attachments $attachment): void
 	{
-		$files = collect(Webdav::getInstance()->getDirectoryContent('wordpress')->files);
+		$files = collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.webdav.dataDir', 'wordpress'))->files);
 
 		// check witch files exist
 		$nonExistingFileIds = collect($attachment->getNonExistingFile($files->map(fn (File $file) => $file->id)->toArray()));
@@ -69,7 +69,7 @@ class Hooks
 		}
 
 		// get File objects corresponding to id
-		$nonExistingFiles = $files->filter(fn (File $file) => ! ! $nonExistingFileIds->search($file->id));
+		$nonExistingFiles = $files->filter(fn (File $file) => $nonExistingFileIds->contains($file->id));
 
 		// create non-existing files
 		$nonExistingFiles->each(fn (File $file) => $attachment->createVirtualWebDavAttachment($file));
@@ -78,7 +78,7 @@ class Hooks
 	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
 	private function checkExistingWebDavAttachments(Attachments $attachment): void
 	{
-		$files = collect(Webdav::getInstance()->getDirectoryContent('wordpress')->files);
+		$files = collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.webdav.dataDir', 'wordpress'))->files);
 		$attachmentPosts = $attachment->getAttachments();
 
 		foreach ($attachmentPosts as $attachmentPost) {

@@ -28,6 +28,11 @@ return [
 		 *  Path to user in Nextcloud (e.g. admin user: files/admin/)
 		 */
 		'userPath' => env('WEBDAV_USER_PATH', ''),
+
+		/*
+		 *  Wordpress data dir in Nextcloud
+		 */
+		'dataDir' => env('WEBDAV_DATA_DIR', 'wordpress'),
 	],
 	'attachment' => [
 		/*

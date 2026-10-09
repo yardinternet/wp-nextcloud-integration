@@ -118,7 +118,7 @@ class Webdav
 			],
 		]);
 
-		$searchResult = $this->client->request('SEARCH', 'https://nextcloud.yard.nl/remote.php/dav/', $xmlString, [
+		$searchResult = $this->client->request('SEARCH',  config('wp-nextcloud-intergration.webdav.login.baseUri', ''), $xmlString, [
 			'content-Type' => 'text/xml',
 		]);
 
