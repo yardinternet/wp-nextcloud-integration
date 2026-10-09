@@ -53,7 +53,6 @@ class CacheFileResponseMiddleware
 
 	/**
 	 * @param string $cacheFileName filename
-	 *
 	 * @return array<string, string>|null cached File data
 	 */
 	private function getCachedFile(string $cacheFileName): array|null
@@ -61,7 +60,12 @@ class CacheFileResponseMiddleware
 		$getCachedData = $this->filesystem->get($cacheFileName);
 		$getCachedData = json_decode($getCachedData ?? '');
 
-		if (null === $getCachedData || config('wp-nextcloud-intergration.caching.max_age', DAY_IN_SECONDS) < (time() - $getCachedData['timestamp'])) {
+		if (null === $getCachedData)
+			return null;
+
+		// if cache expired delete file
+		if (config('wp-nextcloud-intergration.caching.max_age', DAY_IN_SECONDS) < (time() - $getCachedData->timestamp)) {
+			$this->filesystem->delete($cacheFileName);
 			return null;
 		}
 
