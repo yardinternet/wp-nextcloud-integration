@@ -19,12 +19,13 @@ class CacheFileResponseMiddleware
 	/**
 	 * @param Request $request HTTP request
 	 * @param Closure $next route function
+	 *
 	 * @return Response route response
 	 */
 	public function handle(Request $request, Closure $next): Response
 	{
 		// skip if caching is off
-		if (config('wp-nextcloud-intergration.caching.enabled', true) === false ) {
+		if (config('wp-nextcloud-intergration.caching.enabled', true) === false) {
 			return $next($request);
 		}
 
@@ -51,6 +52,7 @@ class CacheFileResponseMiddleware
 
 	/**
 	 * @param string $cacheFileName filename
+	 *
 	 * @return array<string, string>|null cached File data
 	 */
 	private function getCachedFile(string $cacheFileName): array|null
