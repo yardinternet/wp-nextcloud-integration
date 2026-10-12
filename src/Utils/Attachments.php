@@ -81,10 +81,11 @@ class Attachments
 	/**
 	 * Sets thumbnail metadata for Attachment.
 	 */
-	private function setVirtualWebDavAttachmentPreviewMeta(WebDavFileData $file, int $postId): void {
+	private function setVirtualWebDavAttachmentPreviewMeta(WebDavFileData $file, int $postId): void
+	{
 		$baseAttributes = [
-			"mime-type" => "",
-			"filesize" => 0
+			'mime-type' => '',
+			'filesize' => 0,
 		];
 
 		// get configured sizes, and merge with base attributes
@@ -102,7 +103,7 @@ class Attachments
 		});
 
 		$metaFieldFileCreateResult = add_post_meta($postId, '_wp_attachment_metadata', [
-			"sizes" => $sizes->toArray()
+			'sizes' => $sizes->toArray(),
 		]);
 	}
 
