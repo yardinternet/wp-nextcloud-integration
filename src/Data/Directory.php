@@ -29,6 +29,6 @@ class Directory extends Data
 	public int $fileCount;
 
 	public string $path;
-	/** @var Collection<int, File> */
+	/** @var Collection<int, WebDavFileData> */
 	public Collection $files;
 }

@@ -14,20 +14,30 @@ return [
 	'wordpress' => [
 		'nextcloud_bot_username' => 'nextcloud',
 	],
-	'webdav' => [
+	'nextcloud' => [
 		/*
 		 * Login details for WebDav/Nextcloud
 		 */
 		'login' => [
-			'baseUri' => trailingslashit(env('WEBDAV_BASE_URI', '')), // https://nextcloud.domain.tld/
+			// needs to be full url
+			'baseUri' => trailingslashit(env('NEXTCLOUD_DOMAIN', '') . env('WEBDAV_BASE_URI', '')),
 			'userName' => env('WEBDAV_USERNAME', ''),
 			'password' => env('WEBDAV_PASSWORD', ''),
 		],
 
 		/*
+		 * Domain of Nextcloud instance
+		 */
+		'nextcloudDomain' => trailingslashit(env('NEXTCLOUD_DOMAIN', '')),
+		/*
+		 * Nextcloud preview endpoint
+		 */
+		'nextcloudPreviewEndpoint' => 'core/preview',
+
+		/*
 		 *  Path to user in Nextcloud (e.g. admin user: files/admin/)
 		 */
-		'userPath' => trailingslashit(env('WEBDAV_USER_PATH', '')),
+		'userPath' => env('WEBDAV_USER_PATH', ''),
 
 		/*
 		 *  Wordpress data dir in Nextcloud

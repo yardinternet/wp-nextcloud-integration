@@ -13,7 +13,7 @@ use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 use Yard\Nextcloud\Constants\NextcloudDataKeys;
 use Yard\Nextcloud\Constants\WebDavDataKeys;
 
-class File extends Data
+class WebDavFileData extends Data
 {
 	#[MapInputName(NextcloudDataKeys::$ID)]
 	public string $id;

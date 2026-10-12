@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yard\Nextcloud\Utils;
 
 use Webmozart\Assert\Assert;
-use Yard\Nextcloud\Data\File;
+use Yard\Nextcloud\Data\WebDavFileData;
 
 class Attachments
 {
@@ -45,11 +45,11 @@ class Attachments
 	}
 
 	/**
-	 * @param File $file file to
+	 * @param WebDavFileData $file file to
 	 *
 	 * @return int|null Attachment ID or null if failed to make an attechment
 	 */
-	public function createVirtualWebDavAttachment(File $file): int|null
+	public function createVirtualWebDavAttachment(WebDavFileData $file): int|null
 	{
 		$attachmentData = $this->getAttachmentInsertData($file);
 
@@ -66,8 +66,10 @@ class Attachments
 		// set file path placeholder
 		$metaFieldFileCreateResult = add_post_meta($postId, '_wp_attached_file', config('wp-nextcloud-intergration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD'));
 
-		// Add hash to easly determin if data has changed
+		// Add hash to early determine if data has changed
 		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-intergration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), $this->getAttachmentHash(null, $attachmentData));
+
+		$this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
 		if (false === $metaFieldFileCreateResult || false === $metaFieldHashCreateResult) {
 			return null;
@@ -77,11 +79,39 @@ class Attachments
 	}
 
 	/**
-	 * @param File $file the file
+	 * Sets thumbnail metadata for Attachment.
+	 */
+	private function setVirtualWebDavAttachmentPreviewMeta(WebDavFileData $file, int $postId): void {
+		$baseAttributes = [
+			"mime-type" => "",
+			"filesize" => 0
+		];
+
+		// get configured sizes, and merge with base attributes
+		$sizes = collect(config('wp-nextcloud-intergration.attachment.preview.sizes', 'NEXTCLOUD_PREVIEW'))->map(function (array $size) use ($baseAttributes, $file) {
+			$sizeData = array_merge($baseAttributes, $size);
+
+			/**
+			 * Wordpress applies some magic here. The file value from the, main, attachment is used as a base URL for the file value from the thumbnail sizes.
+			 * Thus there is also no need to add an additional hook and placeholder (file_path_tmp_placeholder) to replace the path.
+			 * When adding the path (value of 'file') with the right structure. Corresponding to the custom route ('preview') the thumbnail should be fetched.
+			 */
+			$size['file'] = "{$file->id}/preview/{$size['height']}/{$size['width']}";
+
+			return $size;
+		});
+
+		$metaFieldFileCreateResult = add_post_meta($postId, '_wp_attachment_metadata', [
+			"sizes" => $sizes->toArray()
+		]);
+	}
+
+	/**
+	 * @param WebDavFileData $file the file
 	 *
 	 * @return array<string, mixed> array data to create WP attachment
 	 */
-	private function getAttachmentInsertData(File $file): array
+	private function getAttachmentInsertData(WebDavFileData $file): array
 	{
 		return [
 			'post_author' => $this->nextcloudBotUserId,
@@ -94,12 +124,12 @@ class Attachments
 	}
 
 	/**
-	 * @param File|null $file the file
+	 * @param WebDavFileData|null $file the file
 	 * @param array<string, mixed> $insertData
 	 *
 	 * @return string hash of attachment
 	 */
-	public function getAttachmentHash(File|null $file, array $insertData = []): string
+	public function getAttachmentHash(WebDavFileData|null $file, array $insertData = []): string
 	{
 		$data = $insertData;
 
