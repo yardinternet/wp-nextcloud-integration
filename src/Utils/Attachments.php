@@ -88,7 +88,7 @@ class Attachments
 		];
 
 		// get configured sizes, and merge with base attributes
-		$sizes = collect(config('wp-nextcloud-intergration.attachment.preview.sizes', 'NEXTCLOUD_PREVIEW'))->map(function (array $size) use ($baseAttributes, $file) {
+		$sizes = collect((array) config('wp-nextcloud-intergration.attachment.preview.sizes', []))->map(function (array $size) use ($baseAttributes, $file) {
 			$sizeData = array_merge($baseAttributes, $size);
 
 			/**
