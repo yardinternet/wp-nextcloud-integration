@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud;
 
-use Illuminate\Support\Collection;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
-use Yard\Nextcloud\Data\File;
+use Yard\Nextcloud\Data\WebDavFileData;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\Attachments;
 use Yard\Nextcloud\Utils\Webdav;
@@ -60,20 +59,20 @@ class Hooks
 
 	private function uploadWebDavMedia(Attachments $attachment): void
 	{
-		$files = $this->getFiles();
+		$files = collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.nextcloud.dataDir', 'wordpress'))->files);
 
 		// check witch files exist
-		$nonExistingFileIds = collect($attachment->getNonExistingFile($files->map(fn (File $file) => $file->id)->toArray()));
+		$nonExistingFileIds = collect($attachment->getNonExistingFile($files->map(fn (WebDavFileData $file) => $file->id)->toArray()));
 
 		if ($nonExistingFileIds->isEmpty()) {
 			return;
 		}
 
 		// get File objects corresponding to id
-		$nonExistingFiles = $files->filter(fn (File $file) => $nonExistingFileIds->contains($file->id));
+		$nonExistingFiles = $files->filter(fn (WebDavFileData $file) => $nonExistingFileIds->contains($file->id));
 
 		// create non-existing files
-		$nonExistingFiles->each(fn (File $file) => $attachment->createVirtualWebDavAttachment($file));
+		$nonExistingFiles->each(fn (WebDavFileData $file) => $attachment->createVirtualWebDavAttachment($file));
 	}
 
 	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
@@ -83,7 +82,7 @@ class Hooks
 		$attachmentPosts = $attachment->getAttachments();
 
 		foreach ($attachmentPosts as $attachmentPost) {
-			$file = $files->first(fn (File $file) => $file->id === $attachmentPost->post_name);
+			$file = $files->first(fn (WebDavFileData $file) => $file->id === $attachmentPost->post_name);
 
 			$hash = $attachment->getAttachmentHash($file);
 
@@ -97,7 +96,7 @@ class Hooks
 	}
 
 	private function getFiles(): Collection {
-		return collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.webdav.dataDir', 'wordpress'))?->files ?? []);
+		return collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.nextcloud.dataDir', 'wordpress'))?->files ?? []);
 	}
 
 	/**

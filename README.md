@@ -6,7 +6,7 @@
 [![Code Coverage Badge](https://github.com/yardinternet/wp-nextcloud-intergration/blob/badges/coverage.svg)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/badges.yml)
 [![Lines of Code Badge](https://github.com/yardinternet/wp-nextcloud-intergration/blob/badges/lines-of-code.svg)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/badges.yml)
 
-This package for WordPress (Sage & Acorn) loads files from Nextcloud (WebDav) directly into the Wordpress media library.
+This package for WordPress (Sage & Acorn) loads files from Nextcloud directly into the Wordpress media library.
 The files are not copied and are not stored on the webserver (unless caching is enabled). Media is served through a facade route whose URI path can be defined in the configuration.
 
 ## Requirements
@@ -42,7 +42,8 @@ To install this package using Composer, follow these steps:
 4. Add the required fields to your .env file
 
     ```.env
-    WEBDAV_BASE_URI=https://nextcloud.domain.nl/remote.php/dav/
+    NEXTCLOUD_DOMAIN=https://nextcloud.domain.nl/
+    WEBDAV_BASE_URI=remote.php/dav/
     WEBDAV_USER_PATH=files/user/
     WEBDAV_USERNAME=
     WEBDAV_PASSWORD=
@@ -66,6 +67,7 @@ But, make sure your webserver is allowed to reach your Nextcloud instance.
 - [x] Disabled all possibility to edit or remove synced files from within Wordpress (Nextcloud is the source of truth).
 - [x] Making files accessible through a facade route.
 - [x] Caching the response of this route, to reduce the load on the Webdav/Nextcloud server.
+- [  ] Er voor zorgen dat previews niet gecached worden...
 
 ## About us
 
