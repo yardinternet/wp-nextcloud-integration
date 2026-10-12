@@ -29,8 +29,9 @@ class AssetController
 	public function preview(string $attachmentPostId, int $height, int $width): Response
 	{
 		// if previews are disabled, handle request as normal
-		if (!config('wp-nextcloud-intergration.attachment.preview.enabled', true))
+		if (! config('wp-nextcloud-intergration.attachment.preview.enabled', true)) {
 			return $this->asset($attachmentPostId);
+		}
 
 		if ($this->checkAsset($attachmentPostId)) {
 			return response(null, 404);
@@ -43,10 +44,12 @@ class AssetController
 	private function checkAsset(string $attachmentPostId): bool
 	{
 		$wpAttachment = Attachments::getInstance()->getAttachmentByFileId($attachmentPostId);
+
 		return null == $wpAttachment;
 	}
 
-	private function returnFile(FileData $asset): Response {
+	private function returnFile(FileData $asset): Response
+	{
 		if ($asset->statusCode !== 200) {
 			return response(null, $asset->statusCode);
 		}

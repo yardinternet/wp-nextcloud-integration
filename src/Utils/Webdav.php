@@ -156,7 +156,7 @@ class Webdav
 		$auth = config('wp-nextcloud-intergration.nextcloud.login.userName', '') . ':' . config('wp-nextcloud-intergration.nextcloud.login.password');
 
 		return FileData::from($this->client->request('GET', $previewEndpoint . "?fileId={$fileId}&x={$height}&y={$width}", '', [
-			"Authorization" => "Basic " . base64_encode($auth) // basic Auth username:password, base64 encoded
+			'Authorization' => 'Basic ' . base64_encode($auth), // basic Auth username:password, base64 encoded
 		]));
 	}
 }

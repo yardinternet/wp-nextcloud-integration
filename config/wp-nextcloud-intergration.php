@@ -20,7 +20,7 @@ return [
 		 */
 		'login' => [
 			// needs to be full url
-			'baseUri' => trailingslashit(env('NEXTCLOUD_DOMAIN', '') . env('WEBDAV_BASE_URI', '')),
+			'baseUri' => env('NEXTCLOUD_DOMAIN', '') . env('WEBDAV_BASE_URI', ''), // should have a trailing /
 			'userName' => env('WEBDAV_USERNAME', ''),
 			'password' => env('WEBDAV_PASSWORD', ''),
 		],
@@ -28,7 +28,8 @@ return [
 		/*
 		 * Domain of Nextcloud instance
 		 */
-		'nextcloudDomain' => trailingslashit(env('NEXTCLOUD_DOMAIN', '')),
+		'nextcloudDomain' => env('NEXTCLOUD_DOMAIN', ''), // should have a trailing /
+
 		/*
 		 * Nextcloud preview endpoint
 		 */
@@ -49,6 +50,27 @@ return [
 		 * Value of '_wp_attached_file' meta entry of synced files
 		 */
 		'file_path_tmp_placeholder' => 'NEXTCLOUD',
+
+		'preview' => [
+			/*
+			 * Enable previews
+			 */
+			'enabled' => false,
+
+			/*
+			 * Attachment thumbnail sizes
+			 */
+			'sizes' => [
+				'medium' => [
+					'width' => 250,
+					'height' => 250,
+				],
+				'thumbnail' => [
+					'width' => 150,
+					'height' => 150,
+				],
+			],
+		],
 
 		/*
 		 * Name of meta key that stores Hash value of synced files
