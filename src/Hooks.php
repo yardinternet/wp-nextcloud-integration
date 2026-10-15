@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud;
 
+use Illuminate\Support\Collection;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Data\WebDavFileData;
@@ -59,8 +60,7 @@ class Hooks
 
 	private function uploadWebDavMedia(Attachments $attachment): void
 	{
-		$files = collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.nextcloud.dataDir', 'wordpress'))->files);
-
+		$files = $this->getFiles();
 		// check witch files exist
 		$nonExistingFileIds = collect($attachment->getNonExistingFile($files->map(fn (WebDavFileData $file) => $file->id)->toArray()));
 
