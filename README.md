@@ -67,7 +67,6 @@ But, make sure your webserver is allowed to reach your Nextcloud instance.
 - [x] Disabled all possibility to edit or remove synced files from within Wordpress (Nextcloud is the source of truth).
 - [x] Making files accessible through a facade route.
 - [x] Caching the response of this route, to reduce the load on the Webdav/Nextcloud server.
-- [  ] Er voor zorgen dat previews niet gecached worden...
 
 ## About us
 
