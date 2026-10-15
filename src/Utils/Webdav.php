@@ -6,10 +6,10 @@ namespace Yard\Nextcloud\Utils;
 
 use Sabre\DAV\Client;
 use Spatie\ArrayToXml\ArrayToXml;
+use Yard\Nextcloud\Constants\NextcloudDataKeys;
+use Yard\Nextcloud\Constants\WebDavDataKeys;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\FileData;
-use Yard\Nextcloud\Enums\NextcloudDataKeysEnum;
-use Yard\Nextcloud\Enums\WebDavDataKeysEnum;
 
 class Webdav
 {
@@ -40,13 +40,13 @@ class Webdav
 	{
 		// request data
 		$props = $this->client->propFind($this->getUserPathDav($directory), [
-			WebDavDataKeysEnum::CONTENT_TYPE,
-			WebDavDataKeysEnum::LAST_MODIFIED,
-			NextcloudDataKeysEnum::CHECKSUM,
-			NextcloudDataKeysEnum::ID,
-			NextcloudDataKeysEnum::DISPLAYNAME,
-			NextcloudDataKeysEnum::OWNER_ID,
-			NextcloudDataKeysEnum::FILE_COUNT,
+			WebDavDataKeys::$CONTENT_TYPE,
+			WebDavDataKeys::$LAST_MODIFIED,
+			NextcloudDataKeys::$CHECKSUM,
+			NextcloudDataKeys::$ID,
+			NextcloudDataKeys::$DISPLAYNAME,
+			NextcloudDataKeys::$OWNER_ID,
+			NextcloudDataKeys::$FILE_COUNT,
 		], 1);
 
 		// Sanitize and restructure data array
@@ -55,14 +55,14 @@ class Webdav
 			$newProp = [
 				'path' => $key,
 				'owner' => [
-					'id' => $value[NextcloudDataKeysEnum::OWNER_ID],
-					'displayName' => $value[NextcloudDataKeysEnum::DISPLAYNAME],
+					'id' => $value[NextcloudDataKeys::$OWNER_ID],
+					'displayName' => $value[NextcloudDataKeys::$DISPLAYNAME],
 				],
 			];
 
 			// unset old values
-			unset($value[NextcloudDataKeysEnum::OWNER_ID]);
-			unset($value[NextcloudDataKeysEnum::DISPLAYNAME]);
+			unset($value[NextcloudDataKeys::$OWNER_ID]);
+			unset($value[NextcloudDataKeys::$DISPLAYNAME]);
 
 			// merge remaining values with array
 			$newProp = array_merge($newProp, $value);
