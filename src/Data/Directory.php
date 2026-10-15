@@ -11,18 +11,20 @@ use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
+use Yard\Nextcloud\Enums\NextcloudDataKeysEnum;
+use Yard\Nextcloud\Enums\WebDavDataKeysEnum;
 
 class Directory extends Data
 {
-	#[MapInputName('{http://owncloud.org/ns}id')]
+	#[MapInputName(NextcloudDataKeysEnum::ID)]
 	public string $id;
-	#[MapInputName('{DAV:}getlastmodified')]
+	#[MapInputName(WebDavDataKeysEnum::LAST_MODIFIED)]
 	#[WithCast(DateTimeInterfaceCast::class, format: DATE_RFC7231)]
 	#[WithTransformer(DateTimeInterfaceTransformer::class, format: DATE_RFC7231)]
 	public \DateTime $lastModified;
 	public NextcloudUser $owner;
 
-	#[MapInputName('{http://nextcloud.org/ns}contained-file-count')]
+	#[MapInputName(NextcloudDataKeysEnum::FILE_COUNT)]
 	public int $fileCount;
 
 	public string $path;
