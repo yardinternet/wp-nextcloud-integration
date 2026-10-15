@@ -50,9 +50,9 @@ class Webdav
 				NextcloudDataKeys::$OWNER_ID,
 				NextcloudDataKeys::$FILE_COUNT,
 			], 1);
-		}
-		catch (\Exception $e) {
+		} catch (\Exception $e) {
 			Log::error($e->getMessage());
+
 			return null;
 		}
 
