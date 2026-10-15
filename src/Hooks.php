@@ -95,8 +95,12 @@ class Hooks
 		}
 	}
 
-	private function getFiles(): Collection {
-		return collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.nextcloud.dataDir', 'wordpress'))?->files ?? []);
+	/**
+	 * @return Collection<int, WebDavFileData> files
+	 */
+	private function getFiles(): Collection
+	{
+		return collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.nextcloud.dataDir', 'wordpress'))->files ?? []);
 	}
 
 	/**

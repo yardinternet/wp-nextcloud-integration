@@ -10,8 +10,6 @@ use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
-use Yard\Nextcloud\Constants\NextcloudDataKeys;
-use Yard\Nextcloud\Constants\WebDavDataKeys;
 use Yard\Nextcloud\Data\Mapper\KeyMapper;
 
 #[MapInputName(KeyMapper::class)]

@@ -50,7 +50,7 @@ class AssetController
 
 	private function returnFile(FileData $asset): Response
 	{
-		if ($asset->statusCode !== 200) {
+		if (200 !== $asset->statusCode) {
 			return response(null, $asset->statusCode);
 		}
 
