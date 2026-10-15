@@ -120,7 +120,8 @@ class Attachments
 			'post_mime_type' => $file->mimeType,
 			'post_title' => $file->getFileName(),
 			'post_name' => $file->id,
-			'post_date' => $file->lastModified->format('Y-m-d H:i:s'),
+			'post_date' => get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s')),
+			'post_date_gmt' => $file->lastModified->format('Y-m-d H:i:s'),
 		];
 	}
 

@@ -47,11 +47,11 @@ class Hooks
 	 * will not be directly applied when using 'admin_enqueue_scripts', this because get_post (get attachments) query has already run.
 	 */
 	#[Action('pre_get_posts')]
-	public function adminEnqueueScripts(\WP_Query $query): void
+	public function syncAttachments(\WP_Query $query): void
 	{
 		global $pagenow;
 
-		if (is_admin() && $query->is_main_query() && ('upload.php' === $pagenow | 'post.php' === $pagenow)) {
+		if (is_admin() && $query->is_main_query() && ('upload.php' === $pagenow || 'post.php' === $pagenow)) {
 			$attachment = Attachments::getInstance();
 			$this->checkExistingWebDavAttachments($attachment);
 			$this->uploadWebDavMedia($attachment);
@@ -109,7 +109,7 @@ class Hooks
 			return;
 		}
 
-		\wp_trigger_error('deleteAttachment', __('It is not allowed to edit Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-intergration'));
+		\wp_trigger_error('editAttachment', __('It is not allowed to edit Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-intergration'));
 	}
 
 	/**
