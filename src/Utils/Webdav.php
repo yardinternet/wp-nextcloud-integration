@@ -6,6 +6,7 @@ namespace Yard\Nextcloud\Utils;
 
 use Sabre\DAV\Client;
 use Spatie\ArrayToXml\ArrayToXml;
+use Yard\Logging\Log;
 use Yard\Nextcloud\Constants\NextcloudDataKeys;
 use Yard\Nextcloud\Constants\WebDavDataKeys;
 use Yard\Nextcloud\Data\Directory;
@@ -36,18 +37,24 @@ class Webdav
 		return config('wp-nextcloud-intergration.webdav.userPath', 'files/admin/') . $path;
 	}
 
-	public function getDirectoryContent(string $directory): Directory
+	public function getDirectoryContent(string $directory): Directory|null
 	{
-		// request data
-		$props = $this->client->propFind($this->getUserPathDav($directory), [
-			WebDavDataKeys::$CONTENT_TYPE,
-			WebDavDataKeys::$LAST_MODIFIED,
-			NextcloudDataKeys::$CHECKSUM,
-			NextcloudDataKeys::$ID,
-			NextcloudDataKeys::$DISPLAYNAME,
-			NextcloudDataKeys::$OWNER_ID,
-			NextcloudDataKeys::$FILE_COUNT,
-		], 1);
+		try {
+			// request data
+			$props = $this->client->propFind($this->getUserPathDav($directory), [
+				WebDavDataKeys::$CONTENT_TYPE,
+				WebDavDataKeys::$LAST_MODIFIED,
+				NextcloudDataKeys::$CHECKSUM,
+				NextcloudDataKeys::$ID,
+				NextcloudDataKeys::$DISPLAYNAME,
+				NextcloudDataKeys::$OWNER_ID,
+				NextcloudDataKeys::$FILE_COUNT,
+			], 1);
+		}
+		catch (\Exception $e) {
+			Log::error($e->getMessage());
+			return null;
+		}
 
 		// Sanitize and restructure data array
 		$sanitizedPropsList = [];

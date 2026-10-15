@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud;
 
+use Illuminate\Support\Collection;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Data\File;
@@ -59,7 +60,7 @@ class Hooks
 
 	private function uploadWebDavMedia(Attachments $attachment): void
 	{
-		$files = collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.webdav.dataDir', 'wordpress'))->files);
+		$files = $this->getFiles();
 
 		// check witch files exist
 		$nonExistingFileIds = collect($attachment->getNonExistingFile($files->map(fn (File $file) => $file->id)->toArray()));
@@ -78,7 +79,7 @@ class Hooks
 	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
 	private function checkExistingWebDavAttachments(Attachments $attachment): void
 	{
-		$files = collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.webdav.dataDir', 'wordpress'))->files);
+		$files = $this->getFiles();
 		$attachmentPosts = $attachment->getAttachments();
 
 		foreach ($attachmentPosts as $attachmentPost) {
@@ -93,6 +94,10 @@ class Hooks
 			// Delete invalid Attachment
 			wp_delete_post($attachmentPost->ID, true);
 		}
+	}
+
+	private function getFiles(): Collection {
+		return collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.webdav.dataDir', 'wordpress'))?->files ?? []);
 	}
 
 	/**

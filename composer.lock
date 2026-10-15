@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3980f1249e8912562cb43c0e6f66a64b",
+    "content-hash": "14f3deb101208bd7eb0e4e6700a8b0ae",
     "packages": [
         {
             "name": "brick/math",
@@ -7061,6 +7061,47 @@
                 "source": "https://github.com/webmozarts/assert/tree/1.12.1"
             },
             "time": "2025-10-29T15:56:20+00:00"
+        },
+        {
+            "name": "yard/logger",
+            "version": "v1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yardinternet/logger.git",
+                "reference": "c3c8b121933a014cc96b57b860660c6880dbf3a5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yardinternet/logger/zipball/c3c8b121933a014cc96b57b860660c6880dbf3a5",
+                "reference": "c3c8b121933a014cc96b57b860660c6880dbf3a5",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4",
+                "psr/log": ">=1.1"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.0",
+                "pestphp/pest": "^1.0",
+                "phpstan/phpstan": "^2.0",
+                "yard/php-cs-fixer-rules": "^1.0"
+            },
+            "type": "package",
+            "autoload": {
+                "psr-4": {
+                    "Yard\\Logging\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Basic replaceable PSR-3 logger",
+            "support": {
+                "issues": "https://github.com/yardinternet/logger/issues",
+                "source": "https://github.com/yardinternet/logger/tree/v1.0.1"
+            },
+            "time": "2025-07-22T06:10:01+00:00"
         },
         {
             "name": "yard/wp-hook-registrar",
