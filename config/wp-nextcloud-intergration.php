@@ -19,7 +19,7 @@ return [
 		 * Login details for WebDav/Nextcloud
 		 */
 		'login' => [
-			'baseUri' => env('WEBDAV_BASE_URI', ''), // should have a trailing /
+			'baseUri' => trailingslashit(env('WEBDAV_BASE_URI', '')), // https://nextcloud.domain.tld/
 			'userName' => env('WEBDAV_USERNAME', ''),
 			'password' => env('WEBDAV_PASSWORD', ''),
 		],
@@ -27,7 +27,7 @@ return [
 		/*
 		 *  Path to user in Nextcloud (e.g. admin user: files/admin/)
 		 */
-		'userPath' => env('WEBDAV_USER_PATH', ''),
+		'userPath' => trailingslashit(env('WEBDAV_USER_PATH', '')),
 
 		/*
 		 *  Wordpress data dir in Nextcloud
