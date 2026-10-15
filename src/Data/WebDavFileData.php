@@ -12,19 +12,15 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 use Yard\Nextcloud\Constants\NextcloudDataKeys;
 use Yard\Nextcloud\Constants\WebDavDataKeys;
+use Yard\Nextcloud\Data\Mapper\KeyMapper;
 
+#[MapInputName(KeyMapper::class)]
 class WebDavFileData extends Data
 {
-	#[MapInputName(NextcloudDataKeys::$ID)]
 	public string $id;
-
-	#[MapInputName(WebDavDataKeys::$CONTENT_TYPE)]
 	public ?string $mimeType;
-
 	public NextcloudUser $owner;
 	public string $path;
-
-	#[MapInputName(WebDavDataKeys::$LAST_MODIFIED)]
 	#[WithCast(DateTimeInterfaceCast::class, format: DATE_RFC7231)]
 	#[WithTransformer(DateTimeInterfaceTransformer::class, format: DATE_RFC7231)]
 	public \DateTime $lastModified;
