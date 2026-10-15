@@ -14,7 +14,7 @@ class AssetController
 	{
 		$wpAttachment = Attachments::getInstance()->getAttachmentByFileId($attachmentPostId);
 
-		// check if attachment exists in WP
+		// Check if attachment exists in WP.
 		if (null == $wpAttachment) {
 			return response(null, 404);
 		}
@@ -26,6 +26,10 @@ class AssetController
 		}
 
 		$asset = Webdav::getInstance()->getAsset($filePath, true);
+
+		if ($asset->statusCode !== 200) {
+			return response(null, $asset->statusCode);
+		}
 
 		return response($asset->body, $asset->statusCode)->header('Content-Type', $asset->getMimeType());
 	}
