@@ -52,16 +52,16 @@ class Hooks
 		global $pagenow;
 
 		if (is_admin() && $query->is_main_query() && ('upload.php' === $pagenow || 'post.php' === $pagenow)) {
-			$attachment = Attachments::getInstance();
-			$this->checkExistingWebDavAttachments($attachment);
-			$this->uploadWebDavMedia($attachment);
+			$attachmentsClass = Attachments::getInstance();
+			$this->checkExistingWebDavAttachments($attachmentsClass);
+			$this->uploadWebDavMedia($attachmentsClass);
 		}
 	}
 
 	private function uploadWebDavMedia(Attachments $attachment): void
 	{
 		$files = $this->getFiles();
-		// check witch files exist
+		// check which files exist
 		$nonExistingFileIds = collect($attachment->getNonExistingFile($files->map(fn (WebDavFileData $file) => $file->id)->toArray()));
 
 		if ($nonExistingFileIds->isEmpty()) {
@@ -76,17 +76,17 @@ class Hooks
 	}
 
 	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
-	private function checkExistingWebDavAttachments(Attachments $attachment): void
+	private function checkExistingWebDavAttachments(Attachments $attachmentsClass): void
 	{
-		$files = $this->getFiles();
-		$attachmentPosts = $attachment->getAttachments();
+		$files = $this->getFiles(); // get all files
+		$attachmentPosts = $attachmentsClass->getAttachments(); // get all attachments
 
 		foreach ($attachmentPosts as $attachmentPost) {
 			$file = $files->first(fn (WebDavFileData $file) => $file->id === $attachmentPost->post_name);
 
-			$hash = $attachment->getAttachmentHash($file);
+			$hash = $attachmentsClass->getAttachmentHash($file);
 
-			if ($attachment->isHashValid($attachmentPost, $hash)) {
+			if ($attachmentsClass->isHashValid($attachmentPost, $hash)) {
 				continue;
 			}
 
