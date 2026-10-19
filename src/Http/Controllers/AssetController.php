@@ -13,7 +13,7 @@ class AssetController
 {
 	public function asset(string $attachmentPostId): Response
 	{
-		if ($this->checkAsset($attachmentPostId)) {
+		if (false === $this->doesAssetExist($attachmentPostId)) {
 			return response(null, 404);
 		}
 
@@ -33,7 +33,7 @@ class AssetController
 			return $this->asset($attachmentPostId);
 		}
 
-		if ($this->checkAsset($attachmentPostId)) {
+		if (false === $this->doesAssetExist($attachmentPostId)) {
 			return response(null, 404);
 		}
 
@@ -41,11 +41,11 @@ class AssetController
 	}
 
 	// checks if attachment exists in WP
-	private function checkAsset(string $attachmentPostId): bool
+	private function doesAssetExist(string $attachmentPostId): bool
 	{
 		$wpAttachment = Attachments::getInstance()->getAttachmentByFileId($attachmentPostId);
 
-		return null == $wpAttachment;
+		return null !== $wpAttachment;
 	}
 
 	private function returnFile(FileData $asset): Response
