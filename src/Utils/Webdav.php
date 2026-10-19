@@ -18,7 +18,7 @@ class Webdav
 {
 	private Client $client;
 
-	private function __construct()
+	public function __construct()
 	{
 		$this->client = new Client(config('wp-nextcloud-integration.nextcloud.login', []));
 	}

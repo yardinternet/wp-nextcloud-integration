@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yard\Nextcloud;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\App;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Data\WebDavFileData;
@@ -16,10 +17,16 @@ class Hooks
 {
 	use Helpers;
 
+	private Attachments $attachments;
+	private Webdav $webdav;
+
 	public function __construct(
-		private Attachments $attachments,
-		private Webdav $webdav,
-	) {}
+		Attachments|null $attachments = null,
+		Webdav|null $webdav = null,
+	) {
+		$this->attachments = $attachments ?? App::make(Attachments::class);
+		$this->webdav = $webdav ?? App::make(Webdav::class);
+	}
 
 	/**
 	 * Every attachment has a '_wp_attached_file' meta field. The value is relative.

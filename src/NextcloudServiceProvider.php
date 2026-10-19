@@ -9,7 +9,6 @@ use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 use Yard\Hook\Registrar;
 use Yard\Nextcloud\Http\Middleware\CacheFileResponseMiddleware;
-use Yard\Nextcloud\Utils\Attachments;
 
 class NextcloudServiceProvider extends PackageServiceProvider
 {

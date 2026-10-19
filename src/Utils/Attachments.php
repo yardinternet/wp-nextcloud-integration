@@ -14,7 +14,7 @@ class Attachments
 	private int $nextcloudBotUserId;
 	private string $nextcloudBotUsername;
 
-	private function __construct()
+	public function __construct()
 	{
 		$this->nextcloudBotUsername = config('wp-nextcloud-integration.wordpress.nextcloud_bot_username', 'nextcloud');
 
