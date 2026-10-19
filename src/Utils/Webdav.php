@@ -33,7 +33,7 @@ class Webdav
 	/**
 	 * @param string $directory directory to request data from
 	 *
-	 * @return Collection<Directory>|null a list of directories containing all the files
+	 * @return Collection<string, Directory>|null a list of directories containing all the files
 	 */
 	public function getDirectoryContent(string $directory): Collection|null
 	{
@@ -47,19 +47,22 @@ class Webdav
 				NextcloudDataKeys::$DISPLAYNAME,
 				NextcloudDataKeys::$OWNER_ID,
 				NextcloudDataKeys::$FILE_COUNT,
-			], PHP_INT_MAX));
+			], PHP_INT_MAX)); // @phpstan-ignore argument.type
 		} catch (\Exception $e) {
 			Log::error($e->getMessage());
 
 			return null;
 		}
 
-		$structuredItemData = $this->determineDirectoryAndSanatizeDir($items);
-
+		$structuredItemData = $this->determineDirectoryAndSanitizeDir($items);
 		return $this->convertToDirectory($structuredItemData);
 	}
 
-	private function determineDirectoryAndSanatizeDir(Collection $items): Collection
+	/**
+	 * @param Collection<string, mixed> $items propFind item data
+	 * @return Collection<string, mixed> sanitized data ready for formating with FilesystemItem
+	 */
+	private function determineDirectoryAndSanitizeDir(Collection $items): Collection
 	{
 		return $items->map(function (array $item, string $key) {
 			$explodedPath = explode('/', untrailingslashit($key)); // explode on /, remove trailing to always get a good value for the filename
@@ -79,9 +82,8 @@ class Webdav
 	}
 
 	/**
-	 * @param Collection $items list of items
-	 *
-	 * @return Collection<Directory> list of directories
+	 * @param Collection<string, array<string, mixed>> $items list of items
+	 * @return Collection<string, Directory> list of directories
 	 */
 	private function convertToDirectory(Collection $items): Collection
 	{
@@ -110,6 +112,10 @@ class Webdav
 		return $directories;
 	}
 
+	/**
+	 * @param array<string, mixed> $item unstructured data array from propFind function
+	 * @return array<string, mixed> array with additional data attributes needed for FilesystemItem data object
+	 */
 	private function sanitizeItem(array $item): array
 	{
 		$newItem = [
