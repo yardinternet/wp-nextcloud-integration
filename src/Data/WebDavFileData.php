@@ -16,6 +16,7 @@ class WebDavFileData extends FilesystemItem
 	{
 		$parentDirAddon = str_replace($this->getBaseUri(), '', trailingslashit($this->parentDirectory));
 		$explodedPath = explode('/', $this->path);
+
 		return ($parentDirAddon ? $parentDirAddon : '') . end($explodedPath);
 	}
 
@@ -23,5 +24,4 @@ class WebDavFileData extends FilesystemItem
 	{
 		return trailingslashit('/' . config('wp-nextcloud-integration.nextcloud.nextcloudBaseUri') . config('wp-nextcloud-integration.nextcloud.userPath') . config('wp-nextcloud-integration.nextcloud.dataDir'));
 	}
-
 }
