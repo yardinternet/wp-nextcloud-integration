@@ -16,7 +16,7 @@ class Attachments
 
 	private function __construct()
 	{
-		$this->nextcloudBotUsername = config('wp-nextcloud-intergration.wordpress.nextcloud_bot_username', 'nextcloud');
+		$this->nextcloudBotUsername = config('wp-nextcloud-integration.wordpress.nextcloud_bot_username', 'nextcloud');
 
 		// create bot user, this account 'owns' all images synced using WebDav
 		$this->createNextcloudBotUser();
@@ -64,10 +64,10 @@ class Attachments
 		}
 
 		// set file path placeholder
-		$metaFieldFileCreateResult = add_post_meta($postId, '_wp_attached_file', config('wp-nextcloud-intergration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD'));
+		$metaFieldFileCreateResult = add_post_meta($postId, '_wp_attached_file', config('wp-nextcloud-integration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD'));
 
 		// Add hash to early determine if data has changed
-		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-intergration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), $this->getAttachmentHash(null, $attachmentData));
+		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), $this->getAttachmentHash(null, $attachmentData));
 
 		$this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
@@ -89,7 +89,7 @@ class Attachments
 		];
 
 		// get configured sizes, and merge with base attributes
-		$sizes = collect((array) config('wp-nextcloud-intergration.attachment.preview.sizes', []))->map(function (array $size) use ($baseAttributes, $file) {
+		$sizes = collect((array) config('wp-nextcloud-integration.attachment.preview.sizes', []))->map(function (array $size) use ($baseAttributes, $file) {
 			$sizeData = array_merge($baseAttributes, $size);
 
 			/**
@@ -145,7 +145,7 @@ class Attachments
 	// Checks whatever the given hash is the same as the stored hash
 	public function isHashValid(\WP_Post $post, string $hash): bool
 	{
-		return get_post_meta($post->ID, config('wp-nextcloud-intergration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), true) === $hash;
+		return get_post_meta($post->ID, config('wp-nextcloud-integration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), true) === $hash;
 	}
 
 	/**

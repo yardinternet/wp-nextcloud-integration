@@ -28,7 +28,7 @@ class Hooks
 		$explodedUrl = explode('/', $url);
 		$fileName = end($explodedUrl);
 
-		if (config('wp-nextcloud-intergration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD') !== $fileName) {
+		if (config('wp-nextcloud-integration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD') !== $fileName) {
 			return $url;
 		}
 
@@ -100,7 +100,7 @@ class Hooks
 	 */
 	private function getFiles(): Collection
 	{
-		return collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-intergration.nextcloud.dataDir', 'wordpress'))->files ?? []);
+		return collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-integration.nextcloud.dataDir', 'wordpress'))->files ?? []);
 	}
 
 	/**
@@ -113,7 +113,7 @@ class Hooks
 			return;
 		}
 
-		\wp_trigger_error('editAttachment', __('It is not allowed to edit Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-intergration'));
+		\wp_trigger_error('editAttachment', __('It is not allowed to edit Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-integration'));
 	}
 
 	/**

@@ -29,7 +29,7 @@ class AssetController
 	public function preview(string $attachmentPostId, int $height, int $width): Response
 	{
 		// if previews are disabled, handle request as normal
-		if (! config('wp-nextcloud-intergration.attachment.preview.enabled', true)) {
+		if (! config('wp-nextcloud-integration.attachment.preview.enabled', true)) {
 			return $this->asset($attachmentPostId);
 		}
 

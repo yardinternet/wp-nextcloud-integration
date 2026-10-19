@@ -20,14 +20,14 @@ class NextcloudServiceProvider extends PackageServiceProvider
 	public function configurePackage(Package $package): void
 	{
 		$package
-			->name('wp-nextcloud-intergration')
+			->name('wp-nextcloud-integration')
 			->hasConfigFile()
 			->hasRoute('web');
 	}
 
 	public function packageRegistered(): void
 	{
-		$this->app->bind(CacheFileResponseMiddleware::class, fn () => new CacheFileResponseMiddleware($this->app->make(FilesystemManager::class)->disk(config('wp-nextcloud-intergration.caching.disk', 'public'))));
+		$this->app->bind(CacheFileResponseMiddleware::class, fn () => new CacheFileResponseMiddleware($this->app->make(FilesystemManager::class)->disk(config('wp-nextcloud-integration.caching.disk', 'public'))));
 		$this->registerHooksPackage();
 	}
 

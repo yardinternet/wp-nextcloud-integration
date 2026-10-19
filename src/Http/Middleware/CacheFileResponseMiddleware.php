@@ -25,7 +25,7 @@ class CacheFileResponseMiddleware
 	public function handle(Request $request, Closure $next): Response
 	{
 		// skip if caching is off
-		if (config('wp-nextcloud-intergration.caching.enabled', true) === false) {
+		if (config('wp-nextcloud-integration.caching.enabled', true) === false) {
 			return $next($request);
 		}
 
@@ -66,7 +66,7 @@ class CacheFileResponseMiddleware
 		}
 
 		// if cache expired delete file
-		if (config('wp-nextcloud-intergration.caching.max_age', DAY_IN_SECONDS) < (time() - $getCachedData->timestamp)) {
+		if (config('wp-nextcloud-integration.caching.max_age', DAY_IN_SECONDS) < (time() - $getCachedData->timestamp)) {
 			$this->filesystem->delete($cacheFileName);
 
 			return null;
