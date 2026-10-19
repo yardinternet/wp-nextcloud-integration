@@ -55,11 +55,13 @@ class Webdav
 		}
 
 		$structuredItemData = $this->determineDirectoryAndSanitizeDir($items);
+
 		return $this->convertToDirectory($structuredItemData);
 	}
 
 	/**
 	 * @param Collection<string, mixed> $items propFind item data
+	 *
 	 * @return Collection<string, mixed> sanitized data ready for formating with FilesystemItem
 	 */
 	private function determineDirectoryAndSanitizeDir(Collection $items): Collection
@@ -83,6 +85,7 @@ class Webdav
 
 	/**
 	 * @param Collection<string, array<string, mixed>> $items list of items
+	 *
 	 * @return Collection<string, Directory> list of directories
 	 */
 	private function convertToDirectory(Collection $items): Collection
@@ -114,6 +117,7 @@ class Webdav
 
 	/**
 	 * @param array<string, mixed> $item unstructured data array from propFind function
+	 *
 	 * @return array<string, mixed> array with additional data attributes needed for FilesystemItem data object
 	 */
 	private function sanitizeItem(array $item): array
