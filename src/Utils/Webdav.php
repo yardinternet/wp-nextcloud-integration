@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yard\Nextcloud\Utils;
 
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Support\Collection;
 use Sabre\DAV\Client;
 use Spatie\ArrayToXml\ArrayToXml;
 use Yard\Logging\Log;
