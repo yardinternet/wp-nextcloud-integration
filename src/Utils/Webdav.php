@@ -32,6 +32,7 @@ class Webdav
 
 	/**
 	 * @param string $directory directory to request data from
+	 *
 	 * @return Collection<Directory>|null a list of directories containing all the files
 	 */
 	public function getDirectoryContent(string $directory): Collection|null
@@ -49,10 +50,12 @@ class Webdav
 			], 9999999999));
 		} catch (\Exception $e) {
 			Log::error($e->getMessage());
+
 			return null;
 		}
 
 		$structuredItemData = $this->determineDirectoryAndSanatizeDir($items);
+
 		return $this->convertToDirectory($structuredItemData);
 	}
 
@@ -77,15 +80,18 @@ class Webdav
 
 	/**
 	 * @param Collection $items list of items
+	 *
 	 * @return Collection<Directory> list of directories
 	 */
-	private function convertToDirectory(Collection $items): Collection {
+	private function convertToDirectory(Collection $items): Collection
+	{
 		$directories = collect([]);
 
 		// get list of all directories
 		$items->each(function (array $item, string $key) use ($items, $directories) {
-			if ($item['isDirectory'] !== true)
+			if (true !== $item['isDirectory']) {
 				return;
+			}
 
 			// store dir and remove from items list
 			$directories->push(Directory::from([
@@ -97,14 +103,15 @@ class Webdav
 
 		// assign files to directory
 		$items->each(function ($item) use ($directories) {
-			 $directories->first(fn (Directory $dir) => untrailingslashit($dir->path) === $item['parentDirectory'])
-				 ->files->push(WebDavFileData::from($item));
+			$directories->first(fn (Directory $dir) => untrailingslashit($dir->path) === $item['parentDirectory'])
+				->files->push(WebDavFileData::from($item));
 		});
 
 		return $directories;
 	}
 
-	private function sanitizeItem(array $item): array {
+	private function sanitizeItem(array $item): array
+	{
 		$newItem = [
 			'owner' => [
 				'id' => $item[NextcloudDataKeys::$OWNER_ID],
