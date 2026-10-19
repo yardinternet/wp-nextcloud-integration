@@ -14,7 +14,8 @@ class AssetController
 	public function __construct(
 		private Attachments $attachments,
 		private Webdav $webdav,
-	) {}
+	) {
+	}
 
 	public function asset(string $attachmentPostId): Response
 	{
