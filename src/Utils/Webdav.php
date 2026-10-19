@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud\Utils;
 
+use Illuminate\Container\Attributes\Singleton;
 use Sabre\DAV\Client;
 use Spatie\ArrayToXml\ArrayToXml;
 use Yard\Logging\Log;
@@ -12,24 +13,14 @@ use Yard\Nextcloud\Constants\WebDavDataKeys;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\FileData;
 
+#[Singleton]
 class Webdav
 {
-	private static Webdav $webdav;
-
 	private Client $client;
 
 	private function __construct()
 	{
 		$this->client = new Client(config('wp-nextcloud-integration.nextcloud.login', []));
-	}
-
-	public static function getInstance(): Webdav
-	{
-		if (false === isset(Webdav::$webdav)) {
-			Webdav::$webdav = Webdav::$webdav ?? new Webdav();
-		}
-
-		return Webdav::$webdav;
 	}
 
 	private function getUserPathDav(string $path): string

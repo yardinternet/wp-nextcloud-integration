@@ -16,9 +16,10 @@ class Hooks
 {
 	use Helpers;
 
-	public function __construct(private Attachments $attachments)
-	{
-	}
+	public function __construct(
+		private Attachments $attachments,
+		private Webdav $webdav,
+	) {}
 
 	/**
 	 * Every attachment has a '_wp_attached_file' meta field. The value is relative.
@@ -103,7 +104,7 @@ class Hooks
 	 */
 	private function getFiles(): Collection
 	{
-		return collect(Webdav::getInstance()->getDirectoryContent(config('wp-nextcloud-integration.nextcloud.dataDir', 'wordpress'))->files ?? []);
+		return collect($this->webdav->getDirectoryContent(config('wp-nextcloud-integration.nextcloud.dataDir', 'wordpress'))->files ?? []);
 	}
 
 	/**
