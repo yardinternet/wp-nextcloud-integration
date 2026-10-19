@@ -12,6 +12,7 @@ use Yard\Nextcloud\Constants\NextcloudDataKeys;
 use Yard\Nextcloud\Constants\WebDavDataKeys;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\FileData;
+use Yard\Nextcloud\Data\WebDavFileData;
 
 #[Singleton]
 class Webdav
@@ -28,11 +29,15 @@ class Webdav
 		return config('wp-nextcloud-integration.nextcloud.userPath', 'files/admin/') . $path;
 	}
 
-	public function getDirectoryContent(string $directory): Directory|null
+	/**
+	 * @param string $directory directory to request data from
+	 * @return Collection<Directory>|null a list of directories containing all the files
+	 */
+	public function getDirectoryContent(string $directory): Collection|null
 	{
 		try {
 			// request data
-			$props = $this->client->propFind($this->getUserPathDav($directory), [
+			$items = collect($this->client->propFind($this->getUserPathDav($directory), [
 				WebDavDataKeys::$CONTENT_TYPE,
 				WebDavDataKeys::$LAST_MODIFIED,
 				NextcloudDataKeys::$CHECKSUM,
@@ -40,42 +45,78 @@ class Webdav
 				NextcloudDataKeys::$DISPLAYNAME,
 				NextcloudDataKeys::$OWNER_ID,
 				NextcloudDataKeys::$FILE_COUNT,
-			], 1);
+			], 9999999999));
 		} catch (\Exception $e) {
 			Log::error($e->getMessage());
-
 			return null;
 		}
 
-		// Sanitize and restructure data array
-		$sanitizedPropsList = [];
-		foreach ($props as $key => $value) {
-			$newProp = [
+		$structuredItemData = $this->determineDirectoryAndSanatizeDir($items);
+		return $this->convertToDirectory($structuredItemData);
+	}
+
+	private function determineDirectoryAndSanatizeDir(Collection $items): Collection
+	{
+		return $items->map(function (array $item, string $key) {
+			$explodedPath = explode('/', untrailingslashit($key)); // explode on /, remove trailing to always get a good value for the filename
+			$fileName = array_pop($explodedPath);
+			$dir = implode('/', $explodedPath);
+
+			// if $fileName suitable on '.' it's probably a directory
+			$isDirectory = count(explode('.', $fileName)) <= 1;
+
+			return [
 				'path' => $key,
-				'owner' => [
-					'id' => $value[NextcloudDataKeys::$OWNER_ID],
-					'displayName' => $value[NextcloudDataKeys::$DISPLAYNAME],
-				],
+				'parentDirectory' => $dir,
+				'isDirectory' => $isDirectory,
+				...$this->sanitizeItem($item),
 			];
+		});
+	}
 
-			// unset old values
-			unset($value[NextcloudDataKeys::$OWNER_ID]);
-			unset($value[NextcloudDataKeys::$DISPLAYNAME]);
+	/**
+	 * @param Collection $items list of items
+	 * @return Collection<Directory> list of directories
+	 */
+	private function convertToDirectory(Collection $items): Collection {
+		$directories = collect([]);
 
-			// merge remaining values with array
-			$newProp = array_merge($newProp, $value);
+		// get list of all directories
+		$items->each(function (array $item, string $key) use ($items, $directories) {
+			if ($item['isDirectory'] !== true)
+				return;
 
-			$sanitizedPropsList[] = $newProp;
-		}
+			// store dir and remove from items list
+			$directories->push(Directory::from([
+				...$item,
+				'files' => [],
+			]));
+			$items->forget($key);
+		});
 
-		// store current dir
-		$currentDir = $sanitizedPropsList[0];
-		unset($sanitizedPropsList[0]);
+		// assign files to directory
+		$items->each(function ($item) use ($directories) {
+			 $directories->first(fn (Directory $dir) => untrailingslashit($dir->path) === $item['parentDirectory'])
+				 ->files->push(WebDavFileData::from($item));
+		});
 
-		return Directory::from([
-			...$currentDir,
-			'files' => $sanitizedPropsList,
-		]);
+		return $directories;
+	}
+
+	private function sanitizeItem(array $item): array {
+		$newItem = [
+			'owner' => [
+				'id' => $item[NextcloudDataKeys::$OWNER_ID],
+				'displayName' => $item[NextcloudDataKeys::$DISPLAYNAME],
+			],
+		];
+
+		// unset old values
+		unset($item[NextcloudDataKeys::$OWNER_ID]);
+		unset($item[NextcloudDataKeys::$DISPLAYNAME]);
+
+		// merge remaining values with array
+		return array_merge($newItem, $item);
 	}
 
 	/**
