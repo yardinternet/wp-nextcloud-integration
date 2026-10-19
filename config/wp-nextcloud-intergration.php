@@ -20,7 +20,7 @@ return [
 		 */
 		'login' => [
 			// needs to be full url
-			'baseUri' => env('NEXTCLOUD_DOMAIN', '') . env('WEBDAV_BASE_URI', ''), // should have a trailing /
+			'baseUri' => trailingslashit(env('NEXTCLOUD_DOMAIN', '') . env('WEBDAV_BASE_URI', '')),
 			'userName' => env('WEBDAV_USERNAME', ''),
 			'password' => env('WEBDAV_PASSWORD', ''),
 		],
@@ -28,7 +28,7 @@ return [
 		/*
 		 * Domain of Nextcloud instance
 		 */
-		'nextcloudDomain' => env('NEXTCLOUD_DOMAIN', ''), // should have a trailing /
+		'nextcloudDomain' => trailingslashit(env('NEXTCLOUD_DOMAIN', '')),
 
 		/*
 		 * Nextcloud preview endpoint
