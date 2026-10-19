@@ -26,6 +26,11 @@ return [
 		],
 
 		/*
+		 * Base path, e.g. remote.php/dav/
+		 */
+		'nextcloudBaseUri' => trailingslashit(env('WEBDAV_BASE_URI', '')),
+
+		/*
 		 * Domain of Nextcloud instance
 		 */
 		'nextcloudDomain' => trailingslashit(env('NEXTCLOUD_DOMAIN', '')),
@@ -38,7 +43,7 @@ return [
 		/*
 		 *  Path to user in Nextcloud (e.g. admin user: files/admin/)
 		 */
-		'userPath' => env('WEBDAV_USER_PATH', ''),
+		'userPath' => trailingslashit(env('WEBDAV_USER_PATH', '')),
 
 		/*
 		 *  Wordpress data dir in Nextcloud

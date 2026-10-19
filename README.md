@@ -45,6 +45,7 @@ To install this package using Composer, follow these steps:
     NEXTCLOUD_DOMAIN=https://nextcloud.domain.nl/
     WEBDAV_BASE_URI=remote.php/dav/
     WEBDAV_USER_PATH=files/user/
+    WEBDAV_DATA_DIR=wordpress
     WEBDAV_USERNAME=
     WEBDAV_PASSWORD=
     ```
