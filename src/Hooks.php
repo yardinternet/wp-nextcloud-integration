@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
+use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\WebDavFileData;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\Attachments;
@@ -111,7 +112,14 @@ class Hooks
 	 */
 	private function getFiles(): Collection
 	{
-		return collect($this->webdav->getDirectoryContent(config('wp-nextcloud-integration.nextcloud.dataDir', 'wordpress'))->files ?? []);
+		$directories = $this->webdav->getDirectoryContent(config('wp-nextcloud-integration.nextcloud.dataDir', 'wordpress'));
+		$files = collect([]);
+
+		$directories->each(function (Directory $directory) use (&$files) {
+			$files = $files->merge($directory->files);
+		});
+
+		return $files;
 	}
 
 	/**
