@@ -20,7 +20,7 @@ class Webdav
 
 	private function __construct()
 	{
-		$this->client = new Client(config('wp-nextcloud-intergration.nextcloud.login', []));
+		$this->client = new Client(config('wp-nextcloud-integration.nextcloud.login', []));
 	}
 
 	public static function getInstance(): Webdav
@@ -34,7 +34,7 @@ class Webdav
 
 	private function getUserPathDav(string $path): string
 	{
-		return config('wp-nextcloud-intergration.nextcloud.userPath', 'files/admin/') . $path;
+		return config('wp-nextcloud-integration.nextcloud.userPath', 'files/admin/') . $path;
 	}
 
 	public function getDirectoryContent(string $directory): Directory|null
@@ -104,7 +104,7 @@ class Webdav
 				],
 				'd:from' => [
 					'd:scope' => [
-						'd:href' => config('wp-nextcloud-intergration.nextcloud.userPath', 'files/admin/'),
+						'd:href' => config('wp-nextcloud-integration.nextcloud.userPath', 'files/admin/'),
 						'd:depth' => '1',
 					],
 				],
@@ -127,7 +127,7 @@ class Webdav
 			],
 		]);
 
-		$searchResult = $this->client->request('SEARCH',  config('wp-nextcloud-intergration.nextcloud.login.baseUri', ''), $xmlString, [
+		$searchResult = $this->client->request('SEARCH',  config('wp-nextcloud-integration.nextcloud.login.baseUri', ''), $xmlString, [
 			'content-Type' => 'text/xml',
 		]);
 
@@ -152,8 +152,8 @@ class Webdav
 	 */
 	public function getPreview(string $fileId, int $height, int $width): FileData
 	{
-		$previewEndpoint = config('wp-nextcloud-intergration.nextcloud.nextcloudDomain', '') . config('wp-nextcloud-intergration.nextcloud.nextcloudPreviewEndpoint', '');
-		$auth = config('wp-nextcloud-intergration.nextcloud.login.userName', '') . ':' . config('wp-nextcloud-intergration.nextcloud.login.password');
+		$previewEndpoint = config('wp-nextcloud-integration.nextcloud.nextcloudDomain', '') . config('wp-nextcloud-integration.nextcloud.nextcloudPreviewEndpoint', '');
+		$auth = config('wp-nextcloud-integration.nextcloud.login.userName', '') . ':' . config('wp-nextcloud-integration.nextcloud.login.password');
 
 		return FileData::from($this->client->request('GET', $previewEndpoint . "?fileId={$fileId}&x={$height}&y={$width}", '', [
 			'Authorization' => 'Basic ' . base64_encode($auth), // basic Auth username:password, base64 encoded

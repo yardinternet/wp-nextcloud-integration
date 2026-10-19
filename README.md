@@ -1,10 +1,10 @@
-# wp-nextcloud-intergration
+# wp-nextcloud-integration
 
-[![Code Style](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/format-php.yml/badge.svg?no-cache)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/format-php.yml)
-[![PHPStan](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/phpstan.yml/badge.svg?no-cache)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/phpstan.yml)
-[![Tests](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/run-tests.yml/badge.svg?no-cache)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/run-tests.yml)
-[![Code Coverage Badge](https://github.com/yardinternet/wp-nextcloud-intergration/blob/badges/coverage.svg)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/badges.yml)
-[![Lines of Code Badge](https://github.com/yardinternet/wp-nextcloud-intergration/blob/badges/lines-of-code.svg)](https://github.com/yardinternet/wp-nextcloud-intergration/actions/workflows/badges.yml)
+[![Code Style](https://github.com/yardinternet/wp-nextcloud-integration/actions/workflows/format-php.yml/badge.svg?no-cache)](https://github.com/yardinternet/wp-nextcloud-integration/actions/workflows/format-php.yml)
+[![PHPStan](https://github.com/yardinternet/wp-nextcloud-integration/actions/workflows/phpstan.yml/badge.svg?no-cache)](https://github.com/yardinternet/wp-nextcloud-integration/actions/workflows/phpstan.yml)
+[![Tests](https://github.com/yardinternet/wp-nextcloud-integration/actions/workflows/run-tests.yml/badge.svg?no-cache)](https://github.com/yardinternet/wp-nextcloud-integration/actions/workflows/run-tests.yml)
+[![Code Coverage Badge](https://github.com/yardinternet/wp-nextcloud-integration/blob/badges/coverage.svg)](https://github.com/yardinternet/wp-nextcloud-integration/actions/workflows/badges.yml)
+[![Lines of Code Badge](https://github.com/yardinternet/wp-nextcloud-integration/blob/badges/lines-of-code.svg)](https://github.com/yardinternet/wp-nextcloud-integration/actions/workflows/badges.yml)
 
 This package for WordPress (Sage & Acorn) loads files from Nextcloud directly into the Wordpress media library.
 The files are not copied and are not stored on the webserver (unless caching is enabled). Media is served through a facade route whose URI path can be defined in the configuration.
@@ -23,14 +23,14 @@ To install this package using Composer, follow these steps:
     ```json
     {
       "type": "vcs",
-      "url": "git@github.com:yardinternet/wp-nextcloud-intergration.git"
+      "url": "git@github.com:yardinternet/wp-nextcloud-integration.git"
     }
     ```
 
 2. Install this package with Composer:
 
     ```sh
-    composer require yard/wp-nextcloud-intergration
+    composer require yard/wp-nextcloud-integration
     ```
 
 3. Run the Acorn WP-CLI command to discover this package:

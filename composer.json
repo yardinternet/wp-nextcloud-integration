@@ -1,11 +1,11 @@
 {
-	"name": "yard/wp-nextcloud-intergration",
+	"name": "yard/wp-nextcloud-integration",
 	"type": "package",
 	"description": "Connects Nextcloud to the WordPress file manager",
 	"license": "MIT",
 	"support": {
-		"source": "https://github.com/yardinternet/wp-nextcloud-intergration",
-		"issues": "https://github.com/yardinternet/wp-nextcloud-intergration/issues"
+		"source": "https://github.com/yardinternet/wp-nextcloud-integration",
+		"issues": "https://github.com/yardinternet/wp-nextcloud-integration/issues"
 	},
 	"config": {
 		"sort-packages": true,
