@@ -11,6 +11,10 @@ use Yard\Nextcloud\Utils\Webdav;
 
 class AssetController
 {
+	public function __construct(private Attachments $attachments)
+	{
+	}
+
 	public function asset(string $attachmentPostId): Response
 	{
 		if (false === $this->doesAssetExist($attachmentPostId)) {
@@ -43,7 +47,7 @@ class AssetController
 	// checks if attachment exists in WP
 	private function doesAssetExist(string $attachmentPostId): bool
 	{
-		$wpAttachment = Attachments::getInstance()->getAttachmentByFileId($attachmentPostId);
+		$wpAttachment = $this->attachments->getAttachmentByFileId($attachmentPostId);
 
 		return null !== $wpAttachment;
 	}

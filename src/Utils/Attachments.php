@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud\Utils;
 
+use Illuminate\Container\Attributes\Singleton;
 use Webmozart\Assert\Assert;
 use Yard\Nextcloud\Data\WebDavFileData;
 
+#[Singleton]
 class Attachments
 {
-	private static Attachments $attachments;
-
 	private int $nextcloudBotUserId;
 	private string $nextcloudBotUsername;
 
@@ -33,15 +33,6 @@ class Attachments
 		$createUserRes = wp_create_user($this->nextcloudBotUsername, wp_generate_password(32));
 		Assert::integer($createUserRes);
 		$this->nextcloudBotUserId = $createUserRes;
-	}
-
-	public static function getInstance(): Attachments
-	{
-		if (false === isset(Attachments::$attachments)) {
-			Attachments::$attachments = Attachments::$attachments ?? new Attachments();
-		}
-
-		return Attachments::$attachments;
 	}
 
 	/**

@@ -16,6 +16,10 @@ class Hooks
 {
 	use Helpers;
 
+	public function __construct(private Attachments $attachments)
+	{
+	}
+
 	/**
 	 * Every attachment has a '_wp_attached_file' meta field. The value is relative.
 	 * This is why the Attachments class sets it to a placeholder value.
@@ -52,17 +56,16 @@ class Hooks
 		global $pagenow;
 
 		if (is_admin() && $query->is_main_query() && ('upload.php' === $pagenow || 'post.php' === $pagenow)) {
-			$attachmentsClass = Attachments::getInstance();
-			$this->checkExistingWebDavAttachments($attachmentsClass);
-			$this->uploadWebDavMedia($attachmentsClass);
+			$this->checkExistingWebDavAttachments();
+			$this->uploadWebDavMedia();
 		}
 	}
 
-	private function uploadWebDavMedia(Attachments $attachment): void
+	private function uploadWebDavMedia(): void
 	{
 		$files = $this->getFiles();
 		// check which files exist
-		$nonExistingFileIds = collect($attachment->getNonExistingFile($files->map(fn (WebDavFileData $file) => $file->id)->toArray()));
+		$nonExistingFileIds = collect($this->attachments->getNonExistingFile($files->map(fn (WebDavFileData $file) => $file->id)->toArray()));
 
 		if ($nonExistingFileIds->isEmpty()) {
 			return;
@@ -72,21 +75,21 @@ class Hooks
 		$nonExistingFiles = $files->filter(fn (WebDavFileData $file) => $nonExistingFileIds->contains($file->id));
 
 		// create non-existing files
-		$nonExistingFiles->each(fn (WebDavFileData $file) => $attachment->createVirtualWebDavAttachment($file));
+		$nonExistingFiles->each(fn (WebDavFileData $file) => $this->attachments->createVirtualWebDavAttachment($file));
 	}
 
 	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
-	private function checkExistingWebDavAttachments(Attachments $attachmentsClass): void
+	private function checkExistingWebDavAttachments(): void
 	{
 		$files = $this->getFiles(); // get all files
-		$attachmentPosts = $attachmentsClass->getAttachments(); // get all attachments
+		$attachmentPosts = $this->attachments->getAttachments(); // get all attachments
 
 		foreach ($attachmentPosts as $attachmentPost) {
 			$file = $files->first(fn (WebDavFileData $file) => $file->id === $attachmentPost->post_name);
 
-			$hash = $attachmentsClass->getAttachmentHash($file);
+			$hash = $this->attachments->getAttachmentHash($file);
 
-			if ($attachmentsClass->isHashValid($attachmentPost, $hash)) {
+			if ($this->attachments->isHashValid($attachmentPost, $hash)) {
 				continue;
 			}
 
