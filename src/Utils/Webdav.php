@@ -47,7 +47,7 @@ class Webdav
 				NextcloudDataKeys::$DISPLAYNAME,
 				NextcloudDataKeys::$OWNER_ID,
 				NextcloudDataKeys::$FILE_COUNT,
-			], 9999999999));
+			], PHP_INT_MAX));
 		} catch (\Exception $e) {
 			Log::error($e->getMessage());
 
