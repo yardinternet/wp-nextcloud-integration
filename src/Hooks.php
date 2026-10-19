@@ -115,7 +115,7 @@ class Hooks
 		$directories = $this->webdav->getDirectoryContent(config('wp-nextcloud-integration.nextcloud.dataDir', 'wordpress'));
 		$files = collect([]);
 
-		$directories->each(function (Directory $directory) use (&$files) {
+		$directories?->each(function (Directory $directory) use (&$files) {
 			$files = $files->merge($directory->files);
 		});
 
