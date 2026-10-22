@@ -70,7 +70,7 @@ But, make sure your webserver is allowed to reach your Nextcloud instance.
 - [x] Making files accessible through a facade route.
 - [x] Caching the response of this route, to reduce the load on the Webdav/Nextcloud server.
 - [x] Allow for nested directories in Nextcloud, represent these paths in filenames in WordPress
-- [x] Private assets, only logged in WordPress users are allowed to acces these files
+- [x] Private assets, only logged in WordPress users are allowed to access these files
 
 ## Private assets
 
