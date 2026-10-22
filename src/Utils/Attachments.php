@@ -88,7 +88,7 @@ class Attachments
 			 * Thus there is also no need to add an additional hook and placeholder (file_path_tmp_placeholder) to replace the path.
 			 * When adding the path (value of 'file') with the right structure. Corresponding to the custom route ('preview') the thumbnail should be fetched.
 			 */
-			$size['file'] = "{$file->id}/preview/{$size['height']}/{$size['width']}";
+			$size['file'] = "preview/{$size['height']}/{$size['width']}/{$file->id}";
 
 			return $size;
 		});

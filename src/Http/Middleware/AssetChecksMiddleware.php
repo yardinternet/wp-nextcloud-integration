@@ -18,7 +18,7 @@ class AssetChecksMiddleware
 
 	public function handle(Request $request, Closure $next): Response
 	{
-		$explodedUri = explode('/', $request->getPathInfo());
+		$explodedUri = explode('/', untrailingslashit($request->getPathInfo()));
 		$attachmentPostId = array_pop($explodedUri);
 
 		if (false === $this->doesAssetExistAndMayUserAccesIt($attachmentPostId)) {

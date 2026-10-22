@@ -26,7 +26,7 @@ class AssetController
 		return $this->returnFile($this->webdav->getAsset($filePath, true));
 	}
 
-	public function preview(string $attachmentPostId, int $height, int $width): Response
+	public function preview(int $height, int $width, string $attachmentPostId): Response
 	{
 		// if previews are disabled, handle request as normal
 		if (! config('wp-nextcloud-integration.attachment.preview.enabled', true)) {
