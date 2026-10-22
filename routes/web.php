@@ -2,7 +2,16 @@
 
 declare(strict_types=1);
 
+use Yard\Nextcloud\Http\Middleware\AssetChecksMiddleware;
 use Yard\Nextcloud\Http\Middleware\CacheFileResponseMiddleware;
 
-Route::get(config('wp-nextcloud-integration.asset_url') . '/{attachmentPostId}', [\Yard\Nextcloud\Http\Controllers\AssetController::class, 'asset'])->name('asset')->middleware(CacheFileResponseMiddleware::class);
-Route::get(config('wp-nextcloud-integration.asset_url') . '/{attachmentPostId}/preview/{height}/{width}', [\Yard\Nextcloud\Http\Controllers\AssetController::class, 'preview'])->name('preview')->middleware(CacheFileResponseMiddleware::class);
+Route::middleware([
+	AssetChecksMiddleware::class,
+	CacheFileResponseMiddleware::class,
+])->group(function () {
+	Route::get(config('wp-nextcloud-integration.asset_url') . '/{attachmentPostId}', [\Yard\Nextcloud\Http\Controllers\AssetController::class, 'asset'])
+		->name('asset');
+
+	Route::get(config('wp-nextcloud-integration.asset_url') . '/{attachmentPostId}/preview/{height}/{width}', [\Yard\Nextcloud\Http\Controllers\AssetController::class, 'preview'])
+		->name('preview');
+});

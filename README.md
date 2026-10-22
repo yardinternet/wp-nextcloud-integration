@@ -7,7 +7,8 @@
 [![Lines of Code Badge](https://github.com/yardinternet/wp-nextcloud-integration/blob/badges/lines-of-code.svg)](https://github.com/yardinternet/wp-nextcloud-integration/actions/workflows/badges.yml)
 
 This package for WordPress (Sage & Acorn) loads files from Nextcloud directly into the Wordpress media library.
-The files are not copied and are not stored on the webserver (unless caching is enabled). Media is served through a facade route whose URI path can be defined in the configuration.
+The files are not copied and are not stored on the webserver (unless caching is enabled). Media is served through a
+facade route whose URI path can be defined in the configuration.
 
 ## Requirements
 
@@ -38,7 +39,7 @@ To install this package using Composer, follow these steps:
     ```shell
     wp acorn package:discover
     ```
-   
+
 4. Add the required fields to your .env file
 
     ```.env
@@ -58,8 +59,8 @@ wp acorn vendor:publish --provider="Yard\Nextcloud\NextcloudServiceProvider"
 
 ## Usage
 
-The package should work out of the box. 
-But, make sure your webserver is allowed to reach your Nextcloud instance. 
+The package should work out of the box.
+But, make sure your webserver is allowed to reach your Nextcloud instance.
 
 ## Features
 
@@ -68,6 +69,31 @@ But, make sure your webserver is allowed to reach your Nextcloud instance.
 - [x] Disabled all possibility to edit or remove synced files from within Wordpress (Nextcloud is the source of truth).
 - [x] Making files accessible through a facade route.
 - [x] Caching the response of this route, to reduce the load on the Webdav/Nextcloud server.
+- [x] Allow for nested directories in Nextcloud, represent these paths in filenames in WordPress
+- [x] Private assets, only logged in WordPress users are allowed to acces these files
+
+## Private assets
+
+It's possible to only make assets, synced from Nextcloud, available for logged in (WordPress) users.
+One can mark a directory as private by using the [defined label](./config/wp-nextcloud-integration.php) (e.g. `PRIVATE`)
+as the directory name.
+
+```text 
+wordpress/
+├─ file.png/
+├─ PRIVATE/
+│  ├─ file.pdf
+│  ├─ file2.pdf
+│  ├─ file3.pdf
+├─ documents/
+│  ├─ file.pdf
+│  ├─ file2.pdf
+├─ file2.png
+├─ file3.jpg
+├─ file4.pdf
+```
+
+All the files in the `PRIVATE/` directory are only accessible by logged in users.
 
 ## About us
 

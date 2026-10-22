@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yard\Nextcloud\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Yard\Nextcloud\Utils\Attachments;
+
+class AssetChecksMiddleware
+{
+	public function __construct(
+		private Attachments $attachments,
+	) {
+	}
+
+	public function handle(Request $request, Closure $next): Response
+	{
+		$explodedUri = explode('/', $request->getPathInfo());
+		$attachmentPostId = array_pop($explodedUri);
+
+		if (false === $this->doesAssetExistAndMayUserAccesIt($attachmentPostId)) {
+			return response(null, 404);
+		}
+
+		return $next($request);
+	}
+
+	// checks if attachment exists in WP
+	private function doesAssetExistAndMayUserAccesIt(string $attachmentPostId): bool
+	{
+		$wpAttachment = $this->attachments->getAttachmentByFileId($attachmentPostId);
+
+		if (false === $this->doesAssetExist($wpAttachment)) {
+			return false;
+		}
+
+		if (false === $this->isAssetPrivate($wpAttachment)) {
+			return true;
+		}
+
+		return is_user_logged_in();
+	}
+
+	// checks if attachment exists in WP
+	private function doesAssetExist(\WP_Post|null $wpAttachment): bool
+	{
+		return null !== $wpAttachment;
+	}
+
+	// checks if asset is in private dir
+	private function isAssetPrivate(\WP_Post|null $wpAttachment): bool
+	{
+		$pathItems = explode('/', $wpAttachment->post_title);
+
+		return in_array(config('wp-nextcloud-integration.nextcloud.privateDirLabel', 'PRIVATE'), $pathItems);
+	}
+}

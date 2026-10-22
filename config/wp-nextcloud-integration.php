@@ -49,6 +49,12 @@ return [
 		 *  Wordpress data dir in Nextcloud
 		 */
 		'dataDir' => env('WEBDAV_DATA_DIR', 'wordpress'),
+
+		/**
+		 * When a directory has this name all files within that directory are deemed to be private,
+		 * they are only accessible for logged WordPress users.
+		 */
+		'privateDirLabel' => 'PRIVATE',
 	],
 	'attachment' => [
 		/*
