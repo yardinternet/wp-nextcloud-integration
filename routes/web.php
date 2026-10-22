@@ -12,6 +12,6 @@ Route::middleware([
 	Route::get(config('wp-nextcloud-integration.asset_url') . '/{attachmentPostId}', [\Yard\Nextcloud\Http\Controllers\AssetController::class, 'asset'])
 		->name('asset');
 
-	Route::get(config('wp-nextcloud-integration.asset_url') . '/{attachmentPostId}/preview/{height}/{width}', [\Yard\Nextcloud\Http\Controllers\AssetController::class, 'preview'])
+	Route::get(config('wp-nextcloud-integration.asset_url') . '/preview/{height}/{width}/{attachmentPostId}', [\Yard\Nextcloud\Http\Controllers\AssetController::class, 'preview'])
 		->name('preview');
 });
