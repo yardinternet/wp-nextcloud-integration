@@ -74,13 +74,25 @@ class Attachments
 	 */
 	private function setVirtualWebDavAttachmentPreviewMeta(WebDavFileData $file, int $postId): void
 	{
+		// using -1 causes preview() to return full size
+		$sizeFull = [
+			'width' => -1,
+			'height' => -1,
+		];
+
+		$sizes = (array) config('wp-nextcloud-integration.attachment.preview.sizes', []);
+
+		if (false === ($sizes['full'] ?? false)) {
+			$sizes['full'] = $sizeFull;
+		}
+
 		$baseAttributes = [
 			'mime-type' => '',
 			'filesize' => 0,
 		];
 
 		// get configured sizes, and merge with base attributes
-		$sizes = collect((array) config('wp-nextcloud-integration.attachment.preview.sizes', []))->map(function (array $size) use ($baseAttributes, $file) {
+		$sizes = collect($sizes)->map(function (array $size) use ($baseAttributes, $file) {
 			$sizeData = array_merge($baseAttributes, $size);
 
 			/**
