@@ -10,7 +10,7 @@ use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\WebDavFileData;
 
 #[Singleton]
-class SynchronizeMedia
+class MediaSynchronizer
 {
 	public function __construct(
 		private Attachments $attachments,

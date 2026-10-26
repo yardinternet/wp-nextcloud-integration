@@ -9,19 +9,19 @@ use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\Attachments;
-use Yard\Nextcloud\Utils\SynchronizeMedia;
+use Yard\Nextcloud\Utils\MediaSynchronizer;
 use Yard\Nextcloud\Utils\Webdav;
 
 class Hooks
 {
 	use Helpers;
 
-	private SynchronizeMedia $synchronizeMedia;
+	private MediaSynchronizer $synchronizeMedia;
 
 	public function __construct(
-		SynchronizeMedia|null $synchronizeMedia = null
+		MediaSynchronizer|null $synchronizeMedia = null
 	) {
-		$this->synchronizeMedia = $synchronizeMedia ?? App::make(SynchronizeMedia::class);
+		$this->synchronizeMedia = $synchronizeMedia ?? App::make(MediaSynchronizer::class);
 	}
 
 	/**
