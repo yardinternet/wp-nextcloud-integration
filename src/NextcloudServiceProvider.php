@@ -22,7 +22,7 @@ class NextcloudServiceProvider extends PackageServiceProvider
 		$package
 			->name('wp-nextcloud-integration')
 			->hasConfigFile()
-			->hasRoute('web');
+			->hasRoutes(['web', 'console']); // add console.php to routes, so it gets loaded
 	}
 
 	public function packageRegistered(): void
