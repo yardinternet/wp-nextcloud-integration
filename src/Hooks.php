@@ -9,7 +9,6 @@ use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\MediaSynchronizer;
-use Yard\Nextcloud\Utils\Webdav;
 
 class Hooks
 {

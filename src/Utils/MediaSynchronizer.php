@@ -14,7 +14,7 @@ class MediaSynchronizer
 {
 	public function __construct(
 		private AttachmentsManager $attachments,
-		private Webdav             $webdav
+		private WebdavManager $webdav
 	) {
 	}
 
