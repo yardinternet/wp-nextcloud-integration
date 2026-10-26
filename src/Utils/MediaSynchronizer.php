@@ -13,8 +13,8 @@ use Yard\Nextcloud\Data\WebDavFileData;
 class MediaSynchronizer
 {
 	public function __construct(
-		private Attachments $attachments,
-		private Webdav $webdav
+		private AttachmentsManager $attachments,
+		private Webdav             $webdav
 	) {
 	}
 
