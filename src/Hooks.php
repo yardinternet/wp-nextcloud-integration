@@ -16,17 +16,11 @@ class Hooks
 {
 	use Helpers;
 
-	private Attachments $attachments;
-	private Webdav $webdav;
 	private SynchronizeMedia $synchronizeMedia;
 
 	public function __construct(
-		Attachments|null $attachments = null,
-		Webdav|null $webdav = null,
 		SynchronizeMedia|null $synchronizeMedia = null
 	) {
-		$this->attachments = $attachments ?? App::make(Attachments::class);
-		$this->webdav = $webdav ?? App::make(Webdav::class);
 		$this->synchronizeMedia = $synchronizeMedia ?? App::make(SynchronizeMedia::class);
 	}
 
