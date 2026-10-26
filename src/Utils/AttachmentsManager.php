@@ -9,7 +9,7 @@ use Webmozart\Assert\Assert;
 use Yard\Nextcloud\Data\WebDavFileData;
 
 #[Singleton]
-class Attachments
+class AttachmentsManager
 {
 	private int $nextcloudBotUserId;
 	private string $nextcloudBotUsername;

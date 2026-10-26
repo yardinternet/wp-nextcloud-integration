@@ -7,12 +7,12 @@ namespace Yard\Nextcloud\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Yard\Nextcloud\Utils\Attachments;
+use Yard\Nextcloud\Utils\AttachmentsManager;
 
 class AssetChecksMiddleware
 {
 	public function __construct(
-		private Attachments $attachments,
+		private AttachmentsManager $attachments,
 	) {
 	}
 
