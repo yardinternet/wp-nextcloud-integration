@@ -6,12 +6,12 @@ namespace Yard\Nextcloud\Http\Controllers;
 
 use Illuminate\Http\Response;
 use Yard\Nextcloud\Data\FileData;
-use Yard\Nextcloud\Utils\Webdav;
+use Yard\Nextcloud\Utils\WebdavManager;
 
 class AssetController
 {
 	public function __construct(
-		private Webdav $webdav,
+		private WebdavManager $webdav,
 	) {
 	}
 
