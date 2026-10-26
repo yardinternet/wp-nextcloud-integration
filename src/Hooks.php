@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud;
 
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
-use Yard\Nextcloud\Data\Directory;
-use Yard\Nextcloud\Data\WebDavFileData;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\Attachments;
+use Yard\Nextcloud\Utils\SynchronizeMedia;
 use Yard\Nextcloud\Utils\Webdav;
 
 class Hooks
@@ -20,13 +18,16 @@ class Hooks
 
 	private Attachments $attachments;
 	private Webdav $webdav;
+	private SynchronizeMedia $synchronizeMedia;
 
 	public function __construct(
 		Attachments|null $attachments = null,
 		Webdav|null $webdav = null,
+		SynchronizeMedia|null $synchronizeMedia = null
 	) {
 		$this->attachments = $attachments ?? App::make(Attachments::class);
 		$this->webdav = $webdav ?? App::make(Webdav::class);
+		$this->synchronizeMedia = $synchronizeMedia ?? App::make(SynchronizeMedia::class);
 	}
 
 	/**
@@ -55,7 +56,7 @@ class Hooks
 	}
 
 	/**
-	 * Runs when media library or post is opened
+	 * Runs when media library (list mode) is opend
 	 * Using 'pre_get_posts' instead of 'admin_enqueue_scripts' because the changes made in the hook (by checkExistingWebDavAttachments, uploadWebDavMedia)
 	 * will not be directly applied when using 'admin_enqueue_scripts', this because get_post (get attachments) query has already run.
 	 */
@@ -64,62 +65,9 @@ class Hooks
 	{
 		global $pagenow;
 
-		if (is_admin() && $query->is_main_query() && ('upload.php' === $pagenow || 'post.php' === $pagenow)) {
-			$this->checkExistingWebDavAttachments();
-			$this->uploadWebDavMedia();
+		if (is_admin() && $query->is_main_query() && 'upload.php' === $pagenow) {
+			$this->synchronizeMedia->sync();
 		}
-	}
-
-	private function uploadWebDavMedia(): void
-	{
-		$files = $this->getFiles();
-		// check which files exist
-		$nonExistingFileIds = collect($this->attachments->getNonExistingFile($files->map(fn (WebDavFileData $file) => $file->id)->toArray()));
-
-		if ($nonExistingFileIds->isEmpty()) {
-			return;
-		}
-
-		// get File objects corresponding to id
-		$nonExistingFiles = $files->filter(fn (WebDavFileData $file) => $nonExistingFileIds->contains($file->id));
-
-		// create non-existing files
-		$nonExistingFiles->each(fn (WebDavFileData $file) => $this->attachments->createVirtualWebDavAttachment($file));
-	}
-
-	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
-	private function checkExistingWebDavAttachments(): void
-	{
-		$files = $this->getFiles(); // get all files
-		$attachmentPosts = $this->attachments->getAttachments(); // get all attachments
-
-		foreach ($attachmentPosts as $attachmentPost) {
-			$file = $files->first(fn (WebDavFileData $file) => $file->id === $attachmentPost->post_name);
-
-			$hash = $this->attachments->getAttachmentHash($file);
-
-			if ($this->attachments->isHashValid($attachmentPost, $hash)) {
-				continue;
-			}
-
-			// Delete invalid Attachment
-			wp_delete_post($attachmentPost->ID, true);
-		}
-	}
-
-	/**
-	 * @return Collection<int, WebDavFileData> files
-	 */
-	private function getFiles(): Collection
-	{
-		$directories = $this->webdav->getDirectoryContent(config('wp-nextcloud-integration.nextcloud.dataDir', 'wordpress'));
-		$files = collect([]);
-
-		$directories?->each(function (Directory $directory) use (&$files) {
-			$files = $files->merge($directory->files);
-		});
-
-		return $files;
 	}
 
 	/**
