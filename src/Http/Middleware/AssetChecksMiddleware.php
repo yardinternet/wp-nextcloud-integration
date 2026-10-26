@@ -21,7 +21,7 @@ class AssetChecksMiddleware
 		$explodedUri = explode('/', untrailingslashit($request->getPathInfo()));
 		$attachmentPostId = array_pop($explodedUri);
 
-		if (false === $this->doesAssetExistAndMayUserAccesIt($attachmentPostId)) {
+		if (false === $this->doesAssetExistAndMayUserAccessIt($attachmentPostId)) {
 			return response(null, 404);
 		}
 
@@ -29,7 +29,7 @@ class AssetChecksMiddleware
 	}
 
 	// checks if attachment exists in WP
-	private function doesAssetExistAndMayUserAccesIt(string $attachmentPostId): bool
+	private function doesAssetExistAndMayUserAccessIt(string $attachmentPostId): bool
 	{
 		$wpAttachment = $this->attachments->getAttachmentByFileId($attachmentPostId);
 
