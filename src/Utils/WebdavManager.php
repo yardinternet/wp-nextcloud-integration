@@ -16,7 +16,7 @@ use Yard\Nextcloud\Data\FileData;
 use Yard\Nextcloud\Data\WebDavFileData;
 
 #[Singleton]
-class Webdav
+class WebdavManager
 {
 	private Client $client;
 
