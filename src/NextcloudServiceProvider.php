@@ -27,6 +27,7 @@ class NextcloudServiceProvider extends PackageServiceProvider
 
 	public function packageRegistered(): void
 	{
+		$this->registerCapabilities();
 		$this->app->bind(CacheFileResponseMiddleware::class, fn () => new CacheFileResponseMiddleware($this->app->make(FilesystemManager::class)->disk(config('wp-nextcloud-integration.caching.disk', 'public'))));
 		$this->registerHooksPackage();
 	}
@@ -39,5 +40,12 @@ class NextcloudServiceProvider extends PackageServiceProvider
 	{
 		$registrar = new Registrar($this->hooks);
 		$registrar->registerHooks();
+	}
+
+	private function registerCapabilities(): void
+	{
+		foreach (config('wp-nextcloud-integration.attachment.private.user_roles_allowed_to_acces_private_attachments', []) as $userRole) {
+			get_role($userRole)?->add_cap(config('wp-nextcloud-integration.attachment.private.user_capability_key'));
+		}
 	}
 }
