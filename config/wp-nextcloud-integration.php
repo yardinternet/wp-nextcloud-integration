@@ -50,24 +50,29 @@ return [
 		 */
 		'dataDir' => env('WEBDAV_DATA_DIR', 'wordpress'),
 
-		/**
+		/*
 		 * When a directory has this name all files within that directory are deemed to be private,
 		 * they are only accessible for logged WordPress users.
 		 */
 		'privateDirLabel' => 'PRIVATE',
 
 		'upload' => [
-			/**
+			/*
 			 * Allow users in WordPress to upload files to Nextcloud
 			 */
 			'enabled' => false,
 
-			/**
+			/*
 			 * Directory where uploads should be placed.
 			 * This directory should exist in Nextcloud
 			 */
 			'uploadDir' => trailingslashit(env('WEBDAV_UPLOAD_DIR', 'uploads')),
 		],
+
+		/*
+		 * Allow deleting Nextcloud files from within Wordpress
+		 */
+		'allow_deleting' => true, // @todo: aanpassen naar false
 	],
 	'attachment' => [
 		/*

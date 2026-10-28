@@ -239,4 +239,30 @@ class WebdavManager
 
 		return false;
 	}
+
+	public function delete(string $fileId): bool
+	{
+		$path = $this->getAbsoluteAssetPathFromFileId($fileId);
+
+		if ('' === $path) {
+			return false;
+		}
+
+		try {
+			$response = $this->client->request('DELETE', $path);
+		} catch (\Exception $e) {
+			Log::error($e->getMessage());
+
+			return false;
+		}
+
+		// The file has been deleted.
+		if (204 === $response['statusCode']) {
+			return true;
+		}
+
+		Log::error('Error while deleting WebDav file: ' . $response['statusCode'] . '. Body: ' . $response['body']);
+
+		return false;
+	}
 }
