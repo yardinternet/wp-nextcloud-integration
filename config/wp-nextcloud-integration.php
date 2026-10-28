@@ -72,7 +72,7 @@ return [
 		/*
 		 * Allow deleting Nextcloud files from within Wordpress
 		 */
-		'allow_deleting' => true, // @todo: aanpassen naar false
+		'allow_deleting' => false,
 	],
 	'attachment' => [
 		/*
