@@ -123,11 +123,15 @@ class Hooks
 	#[Action('pre_post_update')]
 	public function editAttachment(int $post_id, array $data): void
 	{
-		//		if (false === $this->isPostWebDavAttachment($post_id)) {
-		//			return;
-		//		}
-		//
-		//		\wp_trigger_error('editAttachment', __('It is not allowed to edit Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-integration'));
+		if (false === $this->isPostWebDavAttachment($post_id)) {
+			return;
+		}
+
+		$oldPost = get_post($post_id);
+
+		if ($oldPost->post_title !== $data['post_title']) {
+			\wp_trigger_error('editAttachment', __('It is not allowed to edit the Post Title of Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-integration'));
+		}
 	}
 
 	#[Action('delete_attachment')]

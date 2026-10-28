@@ -73,6 +73,7 @@ But, make sure your webserver is allowed to reach your Nextcloud instance.
 - [x] Allow for nested directories in Nextcloud, represent these paths in filenames in WordPress
 - [x] Private assets, only logged in WordPress users are allowed to access these files
 - [x] Upload files to Nextcloud from WordPress
+- [x] Allow deleting files in Nextcloud from WordPress
 
 ## Upload to Nextcloud from WordPress
 
