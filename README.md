@@ -74,6 +74,15 @@ But, make sure your webserver is allowed to reach your Nextcloud instance.
 - [x] Private assets, only logged in WordPress users are allowed to access these files
 - [x] Upload files to Nextcloud from WordPress
 
+## Upload to Nextcloud from WordPress
+
+Although [disabled by default](./config/wp-nextcloud-integration.php), it is possible to upload files to Nextcloud from
+within WordPress. Files will be uploaded to the defined 'uploads' directory, this directory must already exist in
+Nextcloud and thus should be manually created.
+
+The file names of uploaded assets will contain a timestamp, this to ensure all files have unique names. Of course, this
+file name could be changed later.
+
 ## Private assets
 
 It's possible to only make assets, synced from Nextcloud, available for logged in (WordPress) users.

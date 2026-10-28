@@ -60,7 +60,7 @@ return [
 			/**
 			 * Allow users in WordPress to upload files to Nextcloud
 			 */
-			'enabled' => true, // @TODO: change to false, by default
+			'enabled' => false,
 
 			/**
 			 * Directory where uploads should be placed.
