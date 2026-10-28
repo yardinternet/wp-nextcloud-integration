@@ -55,6 +55,19 @@ return [
 		 * they are only accessible for logged WordPress users.
 		 */
 		'privateDirLabel' => 'PRIVATE',
+
+		'upload' => [
+			/**
+			 * Allow users in WordPress to upload files to Nextcloud
+			 */
+			'enabled' => true, // @TODO: change to false, by default
+
+			/**
+			 * Directory where uploads should be placed.
+			 * This directory should exist in Nextcloud
+			 */
+			'uploadDir' => trailingslashit(env('WEBDAV_UPLOAD_DIR', 'uploads')),
+		],
 	],
 	'attachment' => [
 		/*

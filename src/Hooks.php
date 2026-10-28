@@ -7,19 +7,74 @@ namespace Yard\Nextcloud;
 use Illuminate\Support\Facades\App;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
+use Yard\Nextcloud\Enums\MetaLabel;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\MediaSynchronizer;
+use Yard\Nextcloud\Utils\WebdavManager;
 
 class Hooks
 {
 	use Helpers;
 
-	private MediaSynchronizer $synchronizeMedia;
+	private MediaSynchronizer $mediaSynchronizer;
+	private WebdavManager $webdavManager;
 
 	public function __construct(
-		MediaSynchronizer|null $synchronizeMedia = null
+		MediaSynchronizer|null $mediaSynchronizer = null,
+		WebdavManager|null $webdavManager = null,
 	) {
-		$this->synchronizeMedia = $synchronizeMedia ?? App::make(MediaSynchronizer::class);
+		$this->mediaSynchronizer = $mediaSynchronizer ?? App::make(MediaSynchronizer::class);
+		$this->webdavManager = $webdavManager ?? App::make(WebdavManager::class);
+	}
+
+	/**
+	 * Intercept upload
+	 *
+	 * @param array<string, mixed> $file
+	 *
+	 * @return array<string, mixed> $file
+	 */
+	#[Filter('wp_handle_upload_prefilter')]
+	public function interceptUpload(array $file): array
+	{
+		$fileData = file_get_contents($file['tmp_name']);
+
+		if (false === $fileData) {
+			$file['error'] = __('WebDav upload: something went wrong retrieving the uploaded file', 'wp-nextcloud-integration');
+
+			return $file;
+		}
+
+		// store file
+		$result = $this->webdavManager->upload($file['name'], $fileData);
+
+		if (false === $result) {
+			$file['error'] = __('WebDav upload of file failed', 'wp-nextcloud-integration');
+		}
+
+		// set manual upload label
+
+		$explodedName = explode('.', $file['name']);
+		$extension = array_pop($explodedName);
+
+		$file['name'] = MetaLabel::MANUAL_UPLOAD->value . '.' . $extension;
+
+		return $file;
+	}
+
+	#[Action('add_attachment')]
+	public function deleteUploadedAttachment(int $post_id): void
+	{
+		$attachment = get_post($post_id);
+
+		if (null === $attachment || $attachment->post_title !== MetaLabel::MANUAL_UPLOAD->value) {
+			return;
+		}
+
+		// Delete attachment created by WordPress,
+		// when sync between Nextcloud and WordPress runs the attachment
+		// for this uploaded file will be created.
+		wp_delete_attachment($post_id);
 	}
 
 	/**
@@ -58,7 +113,7 @@ class Hooks
 		global $pagenow;
 
 		if (is_admin() && $query->is_main_query() && 'upload.php' === $pagenow) {
-			$this->synchronizeMedia->sync();
+			$this->mediaSynchronizer->sync();
 		}
 	}
 

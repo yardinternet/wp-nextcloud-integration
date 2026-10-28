@@ -209,4 +209,34 @@ class WebdavManager
 			'Authorization' => 'Basic ' . base64_encode($auth), // basic Auth username:password, base64 encoded
 		]));
 	}
+
+	/**
+	 * Upload to file to
+	 */
+	public function upload(string $fileName, string $contents): bool
+	{
+		$path = trailingslashit('/' . config('wp-nextcloud-integration.nextcloud.nextcloudBaseUri') .
+				config('wp-nextcloud-integration.nextcloud.userPath') .
+				config('wp-nextcloud-integration.nextcloud.dataDir')) .
+			config('wp-nextcloud-integration.nextcloud.upload.uploadDir') .
+			time() . '_' . // add timestamp to make sure filename is unique
+			sanitize_file_name($fileName);
+
+		try {
+			$response = $this->client->request('PUT', $path, $contents);
+		} catch (\Exception $e) {
+			Log::error($e->getMessage());
+
+			return false;
+		}
+
+		// The file is created when status is 201.
+		if (201 === $response['statusCode']) {
+			return true;
+		}
+
+		Log::error('Error during WebDav upload: ' . $response['statusCode'] . '. Body: ' . $response['body']);
+
+		return false;
+	}
 }
