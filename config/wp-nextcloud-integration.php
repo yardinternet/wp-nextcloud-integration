@@ -78,7 +78,7 @@ return [
 		/*
 		 * Value of '_wp_attached_file' meta entry of synced files
 		 */
-		'file_path_tmp_placeholder' => 'NEXTCLOUD',
+		'metadata_webdav_item_label' => 'NEXTCLOUD',
 
 		'preview' => [
 			/*

@@ -97,7 +97,7 @@ class Hooks
 		$explodedUrl = explode('/', $url);
 		$fileName = end($explodedUrl);
 
-		if (config('wp-nextcloud-integration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD') !== $fileName) {
+		if (config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') !== $fileName) {
 			return $url;
 		}
 
