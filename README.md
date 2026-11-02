@@ -47,6 +47,7 @@ To install this package using Composer, follow these steps:
     WEBDAV_BASE_URI=remote.php/dav/
     WEBDAV_USER_PATH=files/user/
     WEBDAV_DATA_DIR=wordpress
+    WEBDAV_UPLOAD_DIR=uploads/
     WEBDAV_USERNAME=
     WEBDAV_PASSWORD=
     ```
@@ -71,6 +72,18 @@ But, make sure your webserver is allowed to reach your Nextcloud instance.
 - [x] Caching the response of this route, to reduce the load on the Webdav/Nextcloud server.
 - [x] Allow for nested directories in Nextcloud, represent these paths in filenames in WordPress
 - [x] Private assets, only logged in WordPress users are allowed to access these files
+- [x] Upload files to Nextcloud from WordPress
+- [x] Allow deleting files in Nextcloud from WordPress
+
+## Upload to Nextcloud from WordPress
+
+Although [disabled by default](./config/wp-nextcloud-integration.php), it is possible to upload files to Nextcloud from
+within WordPress. Files will be uploaded to the defined 'uploads' directory, this directory must already exist in
+Nextcloud and thus should be manually created.
+
+The file names of uploaded assets will contain a timestamp, this to ensure all files have unique names. Of course, this
+file name could be changed later.
+
 
 ## Private assets
 
