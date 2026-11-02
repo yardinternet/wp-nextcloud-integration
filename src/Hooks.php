@@ -67,6 +67,23 @@ class Hooks
 		return $file;
 	}
 
+	#[Action('add_attachment')]
+	public function deleteUploadedAttachment(int $post_id): void
+	{
+		if (config('wp-nextcloud-integration.nextcloud.upload.enabled', false) === false) {
+			return;
+		}
+
+		$attachment = get_post($post_id);
+
+		if (null === $attachment || $attachment->post_title !== MetaLabel::MANUAL_UPLOAD->value) {
+			return;
+		}
+
+		// Delete attachment created by WordPress,
+		// when sync between Nextcloud and WordPress runs the attachment
+		// for this uploaded file will be created.
+		wp_delete_attachment($post_id);
 	}
 
 	/**
@@ -120,6 +137,22 @@ class Hooks
 		}
 
 		\wp_trigger_error('editAttachment', __('It is not allowed to edit Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-integration'));
+	#[Action('delete_attachment')]
+	public function deleteAttachment(int $post_id, \WP_Post $post): void
+	{
+		// If not WebDav attachment, do normal delete
+		// If it is a WebDav attachment but 'allow_deleting' is false, do normal delete (it will be re-added on the next sync)
+		// If post_name = SYNC_DELETE it was deleted during sync (checkExistingWebDavAttachments())
+		if (false === $this->isPostWebDavAttachment($post_id) || false === config('wp-nextcloud-integration.nextcloud.allow_deleting', false) || strtoupper($post->post_name) === MetaLabel::SYNC_DELETE->value) {
+			return;
+		}
+
+		// Delete file from Nextcloud
+		$succes = $this->webdavManager->delete($post->post_name);
+
+		if (false === $succes) {
+			\wp_trigger_error('deleteAttachment', __('Something went wrong deleting the WebDav file', 'wp-nextcloud-integration'));
+		}
 	}
 
 	/**
@@ -136,8 +169,11 @@ class Hooks
 			return $actions;
 		}
 
+		if (config('wp-nextcloud-integration.nextcloud.allow_deleting', false) === false) {
+			unset($actions['delete']);
+		}
+
 		unset($actions['edit']);
-		unset($actions['delete']);
 
 		return $actions;
 	}

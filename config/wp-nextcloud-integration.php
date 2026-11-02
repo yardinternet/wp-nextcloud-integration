@@ -68,6 +68,11 @@ return [
 			 */
 			'uploadDir' => trailingslashit(env('WEBDAV_UPLOAD_DIR', 'uploads')),
 		],
+
+		/*
+		 * Allow deleting Nextcloud files from within Wordpress
+		 */
+		'allow_deleting' => false,
 	],
 	'attachment' => [
 		/*
