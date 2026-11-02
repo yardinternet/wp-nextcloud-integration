@@ -41,7 +41,7 @@ class AssetChecksMiddleware
 			return true;
 		}
 
-		return is_user_logged_in();
+		return wp_get_current_user()->has_cap(config('wp-nextcloud-integration.attachment.private.user_capability_key'));
 	}
 
 	// checks if attachment exists in WP
