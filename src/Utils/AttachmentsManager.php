@@ -55,14 +55,15 @@ class AttachmentsManager
 		}
 
 		// set file path placeholder
-		$metaFieldFileCreateResult = add_post_meta($postId, '_wp_attached_file', config('wp-nextcloud-integration.attachment.file_path_tmp_placeholder', 'NEXTCLOUD'));
+		$metaFieldWebDavLabel = add_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), config('wp-nextcloud-integration.attachment.metadata_webdav_item_label'));
+		$metaFieldFileName = add_post_meta($postId, '_wp_attached_file', $file->getFileName());
 
 		// Add hash to early determine if data has changed
 		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), $this->getAttachmentHash(null, $attachmentData));
 
 		$this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
-		if (false === $metaFieldFileCreateResult || false === $metaFieldHashCreateResult) {
+		if (false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel) {
 			return null;
 		}
 
@@ -97,7 +98,7 @@ class AttachmentsManager
 
 			/**
 			 * Wordpress applies some magic here. The file value from the, main, attachment is used as a base URL for the file value from the thumbnail sizes.
-			 * Thus there is also no need to add an additional hook and placeholder (file_path_tmp_placeholder) to replace the path.
+			 * Thus there is also no need to add an additional hook and placeholder (metadata_webdav_item_label) to replace the path.
 			 * When adding the path (value of 'file') with the right structure. Corresponding to the custom route ('preview') the thumbnail should be fetched.
 			 */
 			$size['file'] = "preview/{$size['height']}/{$size['width']}/{$file->id}";

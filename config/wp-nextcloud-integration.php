@@ -76,9 +76,15 @@ return [
 	],
 	'attachment' => [
 		/*
-		 * Value of '_wp_attached_file' meta entry of synced files
+		 * Value of meta field (with 'metakey_webdav_item_label' key)
+		 * Used to label attachments that are synced
 		 */
 		'metadata_webdav_item_label' => 'NEXTCLOUD',
+
+		/*
+		 * Metedata key of meta entry that stores 'metadata_webdav_item_label'
+		 */
+		'metakey_webdav_item_label' => '_webdav_item',
 
 		'preview' => [
 			/*
