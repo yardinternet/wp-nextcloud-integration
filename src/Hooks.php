@@ -86,18 +86,16 @@ class Hooks
 	}
 
 	/**
-	 * Every attachment has a '_wp_attached_file' meta field. The value is relative.
-	 * This is why the Attachments class sets it to a placeholder value.
-	 *
-	 * This value must be replaced by the proper URL (the asset endpoint)
+	 * Every attachment has a meta field (metakey_webdav_item_label) that contains a label.
+	 * If it has the Nextcloud (metadata_webdav_item_label) label the URL should be replaced
+	 * for the facade route (see web.php)
 	 */
 	#[Filter('wp_get_attachment_url')]
 	public function setViewingUrl(string $url, int $attachment_id): string
 	{
-		$explodedUrl = explode('/', $url);
-		$fileName = end($explodedUrl);
+		$label = get_post_meta($attachment_id, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), true);
 
-		if (config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') !== $fileName) {
+		if (config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') !== $label) {
 			return $url;
 		}
 
