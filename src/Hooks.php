@@ -23,7 +23,6 @@ class Hooks
 		MediaSynchronizer|null $mediaSynchronizer = null,
 		WebdavManager|null $webdavManager = null,
 	) {
-		$this->synchronizeMedia = $synchronizeMedia ?? App::make(MediaSynchronizer::class);
 		$this->mediaSynchronizer = $mediaSynchronizer ?? App::make(MediaSynchronizer::class);
 		$this->webdavManager = $webdavManager ?? App::make(WebdavManager::class);
 	}
@@ -122,7 +121,7 @@ class Hooks
 		global $pagenow;
 
 		if (is_admin() && $query->is_main_query() && 'upload.php' === $pagenow) {
-			$this->synchronizeMedia->sync();
+			$this->mediaSynchronizer->sync();
 		}
 	}
 
