@@ -93,9 +93,7 @@ class Hooks
 	#[Filter('wp_get_attachment_url')]
 	public function setViewingUrl(string $url, int $attachment_id): string
 	{
-		$label = get_post_meta($attachment_id, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), true);
-
-		if (config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') !== $label) {
+		if (! $this->isPostWebDavAttachment($attachment_id)) {
 			return $url;
 		}
 
