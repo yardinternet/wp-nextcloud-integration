@@ -56,7 +56,9 @@ class AttachmentsManager
 
 		// set file path placeholder
 		$metaFieldWebDavLabel = add_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), config('wp-nextcloud-integration.attachment.metadata_webdav_item_label'));
-		$metaFieldFileName = add_post_meta($postId, '_wp_attached_file', $file->getFileName());
+
+		// add metadata_webdav_item_label, this to clearly label that the 'attached_file' in question is not a 'real' file on this server
+		$metaFieldFileName = add_post_meta($postId, '_wp_attached_file',  config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . '/' . $file->getFileName());
 
 		// Add hash to early determine if data has changed
 		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), $this->getAttachmentHash(null, $attachmentData));
