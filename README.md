@@ -84,6 +84,16 @@ Nextcloud and thus should be manually created.
 The file names of uploaded assets will contain a timestamp, this to ensure all files have unique names. Of course, this
 file name could be changed later.
 
+## Deleting and editing media
+
+It is possible to delete synced assets, when the 'allow_deleting' setting is enabled in
+the [config](./config/wp-nextcloud-integration.php)
+The deleted asset will be deleted in WordPress and Nextcloud.
+
+It is also possible to edit all fields of synchronized attachments in the media editor, [except](./src/Hooks.php) for
+the post title.
+This because the post title contains relevant semantical information, such as the directory where asset is located in
+Nextcloud.
 
 ## Private assets
 
