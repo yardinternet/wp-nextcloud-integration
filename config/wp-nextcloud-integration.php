@@ -70,7 +70,7 @@ return [
 		],
 
 		/*
-		 * Allow deleting Nextcloud files from within Wordpress
+		 * Allow deleting Nextcloud files from within WordPress
 		 */
 		'allow_deleting' => false,
 	],
@@ -99,6 +99,28 @@ return [
 					'height' => 150,
 				],
 			],
+		],
+
+		'private' => [
+			/*
+			 * Name of the capability that grants users acces to private WebDav attachments
+			 */
+			'user_capability_key' => 'webdav_view_private',
+
+			/*
+			 * When a role is added this role gets the capability defined in 'user_capability_key'.
+			 */
+			'user_roles_allowed_to_acces_private_attachments' => [
+				'administrator',
+				'yard_superuser',
+			],
+
+			/*
+			 * Hook name filter for 'user_roles_allowed_to_acces_private_attachments' value
+			 *
+			 * It is possible to use this hook to filter the contents of the 'user_roles_allowed_to_acces_private_attachments' list
+			 */
+			'hook_name_user_roles_filter' => 'wp_nextcloud_integration_user_roles',
 		],
 
 		/*
