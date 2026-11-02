@@ -205,7 +205,7 @@ class WebdavManager
 		$previewEndpoint = config('wp-nextcloud-integration.nextcloud.nextcloudDomain', '') . config('wp-nextcloud-integration.nextcloud.nextcloudPreviewEndpoint', '');
 		$auth = config('wp-nextcloud-integration.nextcloud.login.userName', '') . ':' . config('wp-nextcloud-integration.nextcloud.login.password');
 
-		return FileData::from($this->client->request('GET', $previewEndpoint . "?fileId={$fileId}&x={$height}&y={$width}", '', [
+		return FileData::from($this->client->request('GET', $previewEndpoint . "?fileId={$fileId}&x={$width}&y={$height}", '', [
 			'Authorization' => 'Basic ' . base64_encode($auth), // basic Auth username:password, base64 encoded
 		]));
 	}
