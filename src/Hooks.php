@@ -135,7 +135,13 @@ class Hooks
 			return;
 		}
 
-		\wp_trigger_error('editAttachment', __('It is not allowed to edit Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-integration'));
+		$oldPost = get_post($post_id);
+
+		if (($oldPost->post_title ?? '') !== $data['post_title']) {
+			\wp_trigger_error('editAttachment', __('It is not allowed to edit the Post Title of Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-integration'));
+		}
+	}
+
 	#[Action('delete_attachment')]
 	public function deleteAttachment(int $post_id, \WP_Post $post): void
 	{
