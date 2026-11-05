@@ -132,7 +132,7 @@ class Hooks
 		$oldPost = get_post($post_id);
 
 		if (($oldPost->post_title ?? '') !== $data['post_title']) {
-			\wp_trigger_error('editAttachment', __('It is not allowed to edit the Post Title of Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-integration'));
+			\wp_trigger_error('editAttachment', __('It is not allowed to edit the Post Title of Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-integration'), E_USER_ERROR);
 		}
 	}
 
@@ -150,7 +150,7 @@ class Hooks
 		$succes = $this->webdavManager->delete($post->post_name);
 
 		if (false === $succes) {
-			\wp_trigger_error('deleteAttachment', __('Something went wrong deleting the WebDav file', 'wp-nextcloud-integration'));
+			\wp_trigger_error('deleteAttachment', __('Something went wrong deleting the WebDav file', 'wp-nextcloud-integration'), E_USER_ERROR);
 		}
 	}
 
