@@ -28,7 +28,7 @@ class NextcloudServiceProvider extends PackageServiceProvider
 	public function packageRegistered(): void
 	{
 		$this->registerCapabilities();
-		$this->app->bind(CacheFileResponseMiddleware::class, fn () => new CacheFileResponseMiddleware($this->app->make(FilesystemManager::class)->disk(config('wp-nextcloud-integration.caching.disk', 'public'))));
+		$this->app->bind(CacheFileResponseMiddleware::class, fn () => new CacheFileResponseMiddleware($this->app->make(FilesystemManager::class)->disk(config('wp-nextcloud-integration.caching.disk', 'local'))));
 		$this->registerHooksPackage();
 	}
 
