@@ -57,10 +57,8 @@ class Hooks
 		}
 
 		// set manual upload label
-
 		$explodedName = explode('.', $file['name']);
 		$extension = array_pop($explodedName);
-
 		$file['name'] = MetaLabel::MANUAL_UPLOAD->value . '.' . $extension;
 
 		return $file;
