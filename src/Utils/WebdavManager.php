@@ -22,7 +22,9 @@ class WebdavManager
 
 	public function __construct()
 	{
-		$this->client = new Client(config('wp-nextcloud-integration.nextcloud.login', []));
+		$this->client = new Client(array_merge(config('wp-nextcloud-integration.nextcloud.login', []), [
+			'authType' => 1, // set auth mode to basic auth. This to ensure other endpoint request also work
+		]));
 	}
 
 	private function getUserPathDav(string $path): string
@@ -203,11 +205,8 @@ class WebdavManager
 	public function getPreview(string $fileId, int $height, int $width): FileData
 	{
 		$previewEndpoint = config('wp-nextcloud-integration.nextcloud.nextcloudDomain', '') . config('wp-nextcloud-integration.nextcloud.nextcloudPreviewEndpoint', '');
-		$auth = config('wp-nextcloud-integration.nextcloud.login.userName', '') . ':' . config('wp-nextcloud-integration.nextcloud.login.password');
 
-		return FileData::from($this->client->request('GET', $previewEndpoint . "?fileId={$fileId}&x={$width}&y={$height}", '', [
-			'Authorization' => 'Basic ' . base64_encode($auth), // basic Auth username:password, base64 encoded
-		]));
+		return FileData::from($this->client->request('GET', $previewEndpoint . "?fileId={$fileId}&x={$width}&y={$height}"));
 	}
 
 	/**
