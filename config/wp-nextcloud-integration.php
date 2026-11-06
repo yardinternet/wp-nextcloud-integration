@@ -20,20 +20,20 @@ return [
 		 */
 		'login' => [
 			// needs to be full url
-			'base_uri' => trailingslashit(env('NEXTCLOUD_DOMAIN', '') . env('WEBDAV_BASE_URI', '')),
-			'user_name' => env('WEBDAV_USERNAME', ''),
-			'password' => env('WEBDAV_PASSWORD', ''),
+			'base_uri' => trailingslashit(env('NEXTCLOUD_DOMAIN') . env('WEBDAV_BASE_URI')),
+			'user_name' => env('WEBDAV_USERNAME'),
+			'password' => env('WEBDAV_PASSWORD'),
 		],
 
 		/*
 		 * Base path, e.g. remote.php/dav/
 		 */
-		'nextcloud_base_uri' => trailingslashit(env('WEBDAV_BASE_URI', '')),
+		'nextcloud_base_uri' => trailingslashit(env('WEBDAV_BASE_URI')),
 
 		/*
 		 * Domain of Nextcloud instance
 		 */
-		'nextcloud_domain' => trailingslashit(env('NEXTCLOUD_DOMAIN', '')),
+		'nextcloud_domain' => trailingslashit(env('NEXTCLOUD_DOMAIN')),
 
 		/*
 		 * Nextcloud preview endpoint
@@ -43,7 +43,7 @@ return [
 		/*
 		 *  Path to user in Nextcloud (e.g. admin user: files/admin/)
 		 */
-		'user_path' => trailingslashit(env('WEBDAV_USER_PATH', '')),
+		'user_path' => trailingslashit(env('WEBDAV_USER_PATH')),
 
 		/*
 		 *  Wordpress data dir in Nextcloud

@@ -16,7 +16,7 @@ class AttachmentsManager
 
 	public function __construct()
 	{
-		$this->nextcloudBotUsername = config('wp-nextcloud-integration.wordpress.nextcloud_bot_username', 'nextcloud');
+		$this->nextcloudBotUsername = config('wp-nextcloud-integration.wordpress.nextcloud_bot_username');
 
 		// create bot user, this account 'owns' all images synced using WebDav
 		$this->createNextcloudBotUser();
@@ -61,7 +61,7 @@ class AttachmentsManager
 		$metaFieldFileName = add_post_meta($postId, '_wp_attached_file',  config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . '/' . $file->getFileName());
 
 		// Add hash to early determine if data has changed
-		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), $this->getAttachmentHash(null, $attachmentData));
+		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name'), $this->getAttachmentHash(null, $attachmentData));
 
 		$this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
@@ -83,7 +83,7 @@ class AttachmentsManager
 			'height' => -1,
 		];
 
-		$sizes = (array) config('wp-nextcloud-integration.attachment.preview.sizes', []);
+		$sizes = (array) config('wp-nextcloud-integration.attachment.preview.sizes');
 
 		if (false === ($sizes['full'] ?? false)) {
 			$sizes['full'] = $sizeFull;
@@ -144,7 +144,7 @@ class AttachmentsManager
 	// Checks whatever the given hash is the same as the stored hash
 	public function isHashValid(\WP_Post $post, string $hash): bool
 	{
-		return get_post_meta($post->ID, config('wp-nextcloud-integration.attachment.hash_meta_key_name', '_webdav_attachment_hash'), true) === $hash;
+		return get_post_meta($post->ID, config('wp-nextcloud-integration.attachment.hash_meta_key_name'), true) === $hash;
 	}
 
 	/**
