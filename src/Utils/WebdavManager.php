@@ -22,14 +22,17 @@ class WebdavManager
 
 	public function __construct()
 	{
-		$this->client = new Client(array_merge(config('wp-nextcloud-integration.nextcloud.login', []), [
+		$this->client = new Client([
+			'baseUri' => config('wp-nextcloud-integration.nextcloud.login.base_uri'),
+			'userName' => config('wp-nextcloud-integration.nextcloud.login.user_name'),
+			'password' => config('wp-nextcloud-integration.nextcloud.login.password'),
 			'authType' => 1, // set auth mode to basic auth. This to ensure other endpoint request also work
-		]));
+		]);
 	}
 
 	private function getUserPathDav(string $path): string
 	{
-		return config('wp-nextcloud-integration.nextcloud.userPath', 'files/admin/') . $path;
+		return config('wp-nextcloud-integration.nextcloud.user_path') . $path;
 	}
 
 	/**
@@ -156,7 +159,7 @@ class WebdavManager
 				],
 				'd:from' => [
 					'd:scope' => [
-						'd:href' => config('wp-nextcloud-integration.nextcloud.userPath', 'files/admin/'),
+						'd:href' => config('wp-nextcloud-integration.nextcloud.user_path'),
 						'd:depth' => '1',
 					],
 				],
@@ -204,7 +207,7 @@ class WebdavManager
 	 */
 	public function getPreview(string $fileId, int $height, int $width): FileData
 	{
-		$previewEndpoint = config('wp-nextcloud-integration.nextcloud.nextcloudDomain', '') . config('wp-nextcloud-integration.nextcloud.nextcloudPreviewEndpoint', '');
+		$previewEndpoint = config('wp-nextcloud-integration.nextcloud.nextcloud_domain', '') . config('wp-nextcloud-integration.nextcloud.nextcloud_preview_endpoint', '');
 
 		return FileData::from($this->client->request('GET', $previewEndpoint . "?fileId={$fileId}&x={$width}&y={$height}"));
 	}
@@ -214,10 +217,10 @@ class WebdavManager
 	 */
 	public function upload(string $fileName, string $contents): bool
 	{
-		$path = trailingslashit('/' . config('wp-nextcloud-integration.nextcloud.nextcloudBaseUri') .
-				config('wp-nextcloud-integration.nextcloud.userPath') .
-				config('wp-nextcloud-integration.nextcloud.dataDir')) .
-			config('wp-nextcloud-integration.nextcloud.upload.uploadDir') .
+		$path = trailingslashit('/' . config('wp-nextcloud-integration.nextcloud.nextcloud_base_uri') .
+				config('wp-nextcloud-integration.nextcloud.user_path') .
+				config('wp-nextcloud-integration.nextcloud.data_directory')) .
+			config('wp-nextcloud-integration.nextcloud.upload.upload_directory') .
 			time() . '_' . // add timestamp to make sure filename is unique
 			sanitize_file_name($fileName);
 

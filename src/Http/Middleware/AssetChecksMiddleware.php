@@ -56,6 +56,6 @@ class AssetChecksMiddleware
 		$filePath = get_post_meta($wpAttachment->ID, '_wp_attached_file', true);
 		$pathItems = explode('/', $filePath ?? '');
 
-		return in_array(config('wp-nextcloud-integration.nextcloud.privateDirLabel', 'PRIVATE'), $pathItems);
+		return in_array(config('wp-nextcloud-integration.nextcloud.private_directory_label', 'PRIVATE'), $pathItems);
 	}
 }

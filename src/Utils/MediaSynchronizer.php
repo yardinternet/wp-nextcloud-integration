@@ -79,7 +79,7 @@ class MediaSynchronizer
 	 */
 	private function getFiles(): Collection|null
 	{
-		$directories = $this->webdav->getDirectoryContent(config('wp-nextcloud-integration.nextcloud.dataDir', 'wordpress'));
+		$directories = $this->webdav->getDirectoryContent(config('wp-nextcloud-integration.nextcloud.data_directory'));
 
 		if (null === $directories) {
 			return null;
