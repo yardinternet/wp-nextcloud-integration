@@ -53,7 +53,8 @@ class AssetChecksMiddleware
 	// checks if asset is in private dir
 	private function isAssetPrivate(\WP_Post|null $wpAttachment): bool
 	{
-		$pathItems = explode('/', $wpAttachment->post_title ?? '');
+		$filePath = get_post_meta($wpAttachment->ID, '_wp_attached_file', true);
+		$pathItems = explode('/', $filePath ?? '');
 
 		return in_array(config('wp-nextcloud-integration.nextcloud.privateDirLabel', 'PRIVATE'), $pathItems);
 	}

@@ -56,7 +56,7 @@ class Hooks
 			$file['error'] = __('WebDav upload of file failed', 'wp-nextcloud-integration');
 		}
 
-		// set manual upload label
+		// set manual upload label (tmp)
 		$explodedName = explode('.', $file['name']);
 		$extension = array_pop($explodedName);
 		$file['name'] = MetaLabel::MANUAL_UPLOAD->value . '.' . $extension;
@@ -116,23 +116,6 @@ class Hooks
 
 		if (is_admin() && $query->is_main_query() && 'upload.php' === $pagenow) {
 			$this->mediaSynchronizer->sync();
-		}
-	}
-
-	/**
-	 * @param array<string, mixed> $data
-	 */
-	#[Action('pre_post_update')]
-	public function editAttachment(int $post_id, array $data): void
-	{
-		if (false === $this->isPostWebDavAttachment($post_id)) {
-			return;
-		}
-
-		$oldPost = get_post($post_id);
-
-		if (($oldPost->post_title ?? '') !== $data['post_title']) {
-			\wp_trigger_error('editAttachment', __('It is not allowed to edit the Post Title of Nextcloud files from within Wordpress, please login to Nextcloud and edit the desired file there.', 'wp-nextcloud-integration'), E_USER_ERROR);
 		}
 	}
 
