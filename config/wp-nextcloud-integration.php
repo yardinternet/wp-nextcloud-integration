@@ -90,7 +90,7 @@ return [
 			/*
 			 * Enable previews
 			 */
-			'enabled' => false,
+			'enabled' => true,
 
 			/*
 			 * Attachment thumbnail sizes
