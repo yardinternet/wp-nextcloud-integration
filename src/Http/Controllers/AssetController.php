@@ -15,9 +15,9 @@ class AssetController
 	) {
 	}
 
-	public function asset(string $attachmentPostId): Response
+	public function asset(string $nextcloudFileId): Response
 	{
-		$filePath = $this->webdav->getAbsoluteAssetPathFromFileId($attachmentPostId);
+		$filePath = $this->webdav->getAbsoluteAssetPathFromFileId($nextcloudFileId);
 
 		if ('' === $filePath) {
 			return response(null, 404);
@@ -29,20 +29,20 @@ class AssetController
 	/**
 	 * @param int $height height in pixels, if lower than 0 (together with the $width) the full size will be returned
 	 * @param int $width height in pixels, if lower than 0 (together with the $width) the full size will be returned
-	 * @param string $attachmentPostId WP attachment Id
+	 * @param string $nextcloudFileId WP attachment Id
 	 */
-	public function preview(int $height, int $width, string $attachmentPostId): Response
+	public function preview(int $height, int $width, string $nextcloudFileId): Response
 	{
 		// if previews are disabled, handle request as normal
 		if (! config('wp-nextcloud-integration.attachment.preview.enabled', true)) {
-			return $this->asset($attachmentPostId);
+			return $this->asset($nextcloudFileId);
 		}
 
 		if (0 > $height && 0 > $width) {
-			return $this->asset($attachmentPostId);
+			return $this->asset($nextcloudFileId);
 		}
 
-		return $this->returnFile($this->webdav->getPreview($attachmentPostId, $height, $width));
+		return $this->returnFile($this->webdav->getPreview($nextcloudFileId, $height, $width));
 	}
 
 	private function returnFile(FileData $asset): Response
