@@ -10,9 +10,4 @@ trait Helpers
 	{
 		return get_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), true) === config('wp-nextcloud-integration.attachment.metadata_webdav_item_label');
 	}
-
-	public function trimSlashes(string $string): string
-	{
-		return rtrim($string, '/');
-	}
 }
