@@ -37,7 +37,7 @@ class Hooks
 	#[Filter('wp_handle_upload_prefilter')]
 	public function interceptUpload(array $file): array
 	{
-		if (config('wp-nextcloud-integration.nextcloud.upload.enabled', false) === false) {
+		if (config('wp-nextcloud-integration.nextcloud.upload.enabled') === false) {
 			return $file;
 		}
 
@@ -67,7 +67,7 @@ class Hooks
 	#[Action('add_attachment')]
 	public function deleteUploadedAttachment(int $post_id): void
 	{
-		if (config('wp-nextcloud-integration.nextcloud.upload.enabled', false) === false) {
+		if (config('wp-nextcloud-integration.nextcloud.upload.enabled') === false) {
 			return;
 		}
 
@@ -125,7 +125,7 @@ class Hooks
 		// If not WebDav attachment, do normal delete
 		// If it is a WebDav attachment but 'allow_deleting' is false, do normal delete (it will be re-added on the next sync)
 		// If post_name = SYNC_DELETE it was deleted during sync (checkExistingWebDavAttachments())
-		if (false === $this->isPostWebDavAttachment($post_id) || false === config('wp-nextcloud-integration.nextcloud.allow_deleting', false) || strtoupper($post->post_name) === MetaLabel::SYNC_DELETE->value) {
+		if (false === $this->isPostWebDavAttachment($post_id) || false === config('wp-nextcloud-integration.nextcloud.allow_deleting') || strtoupper($post->post_name) === MetaLabel::SYNC_DELETE->value) {
 			return;
 		}
 
@@ -151,7 +151,7 @@ class Hooks
 			return $actions;
 		}
 
-		if (config('wp-nextcloud-integration.nextcloud.allow_deleting', false) === false) {
+		if (config('wp-nextcloud-integration.nextcloud.allow_deleting') === false) {
 			unset($actions['delete']);
 		}
 
