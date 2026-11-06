@@ -32,6 +32,9 @@ class MediaSynchronizer
 		$this->uploadWebDavMedia($files);
 	}
 
+	/**
+	 * @param Collection<int, WebDavFileData> $files list of WebDav files
+	 */
 	private function uploadWebDavMedia(Collection $files): void
 	{
 		// check which files exist
@@ -48,7 +51,11 @@ class MediaSynchronizer
 		$nonExistingFiles->each(fn (WebDavFileData $file) => $this->attachments->createVirtualWebDavAttachment($file));
 	}
 
-	// Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
+	/**
+	 * Check if attachment is out of sync with Nextcloud. If yes, it deletes it.
+	 *
+	 * @param Collection<int, WebDavFileData> $files list of WebDav files
+	 */
 	private function checkExistingWebDavAttachments(Collection $files): void
 	{
 		$attachmentPosts = $this->attachments->getAttachments(); // get all attachments
@@ -87,7 +94,7 @@ class MediaSynchronizer
 
 		$files = collect([]);
 
-		$directories?->each(function (Directory $directory) use (&$files) {
+		$directories->each(function (Directory $directory) use (&$files) {
 			$files = $files->merge($directory->files);
 		});
 
