@@ -44,7 +44,7 @@ class NextcloudServiceProvider extends PackageServiceProvider
 
 	private function registerCapabilities(): void
 	{
-		$userRoles = apply_filters(config('wp-nextcloud-integration.attachment.private.hook_name_user_roles_filter'), config('wp-nextcloud-integration.attachment.private.user_roles_allowed_to_acces_private_attachments'));
+		$userRoles = apply_filters(config('wp-nextcloud-integration.attachment.private.hook_name_user_roles_filter'), config('wp-nextcloud-integration.attachment.private.user_roles_allowed_to_access_private_attachments'));
 
 		foreach ($userRoles as $userRole) {
 			get_role($userRole)?->add_cap(config('wp-nextcloud-integration.attachment.private.user_capability_key'));

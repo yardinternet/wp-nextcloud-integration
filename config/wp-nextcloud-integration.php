@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
 	/*
-	 * URL path, visible, custom routs that serves the assets
+	 * URL path, visible, custom routes that serves the assets
 	 */
 	'asset_url' => '/webdav/asset',
 
@@ -82,7 +82,7 @@ return [
 		'metadata_webdav_item_label' => 'NEXTCLOUD',
 
 		/*
-		 * Metedata key of meta entry that stores 'metadata_webdav_item_label'
+		 * Metadata key of meta entry that stores 'metadata_webdav_item_label'
 		 */
 		'metakey_webdav_item_label' => '_webdav_item',
 
@@ -109,22 +109,22 @@ return [
 
 		'private' => [
 			/*
-			 * Name of the capability that grants users acces to private WebDav attachments
+			 * Name of the capability that grants users access to private WebDav attachments
 			 */
 			'user_capability_key' => 'webdav_view_private',
 
 			/*
 			 * When a role is added this role gets the capability defined in 'user_capability_key'.
 			 */
-			'user_roles_allowed_to_acces_private_attachments' => [
+			'user_roles_allowed_to_access_private_attachments' => [
 				'administrator',
 				'yard_superuser',
 			],
 
 			/*
-			 * Hook name filter for 'user_roles_allowed_to_acces_private_attachments' value
+			 * Hook name filter for 'user_roles_allowed_to_access_private_attachments' value
 			 *
-			 * It is possible to use this hook to filter the contents of the 'user_roles_allowed_to_acces_private_attachments' list
+			 * It is possible to use this hook to filter the contents of the 'user_roles_allowed_to_access_private_attachments' list
 			 */
 			'hook_name_user_roles_filter' => 'wp_nextcloud_integration_user_roles',
 		],
