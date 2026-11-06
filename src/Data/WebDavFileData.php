@@ -22,6 +22,6 @@ class WebDavFileData extends FilesystemItem
 
 	private function getBaseUri(): string
 	{
-		return trailingslashit('/' . config('wp-nextcloud-integration.nextcloud.nextcloudBaseUri') . config('wp-nextcloud-integration.nextcloud.userPath') . config('wp-nextcloud-integration.nextcloud.dataDir'));
+		return trailingslashit('/' . config('wp-nextcloud-integration.nextcloud.nextcloud_base_uri') . config('wp-nextcloud-integration.nextcloud.user_path') . config('wp-nextcloud-integration.nextcloud.data_directory'));
 	}
 }

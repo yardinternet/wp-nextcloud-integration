@@ -20,41 +20,41 @@ return [
 		 */
 		'login' => [
 			// needs to be full url
-			'baseUri' => trailingslashit(env('NEXTCLOUD_DOMAIN', '') . env('WEBDAV_BASE_URI', '')),
-			'userName' => env('WEBDAV_USERNAME', ''),
+			'base_uri' => trailingslashit(env('NEXTCLOUD_DOMAIN', '') . env('WEBDAV_BASE_URI', '')),
+			'user_name' => env('WEBDAV_USERNAME', ''),
 			'password' => env('WEBDAV_PASSWORD', ''),
 		],
 
 		/*
 		 * Base path, e.g. remote.php/dav/
 		 */
-		'nextcloudBaseUri' => trailingslashit(env('WEBDAV_BASE_URI', '')),
+		'nextcloud_base_uri' => trailingslashit(env('WEBDAV_BASE_URI', '')),
 
 		/*
 		 * Domain of Nextcloud instance
 		 */
-		'nextcloudDomain' => trailingslashit(env('NEXTCLOUD_DOMAIN', '')),
+		'nextcloud_domain' => trailingslashit(env('NEXTCLOUD_DOMAIN', '')),
 
 		/*
 		 * Nextcloud preview endpoint
 		 */
-		'nextcloudPreviewEndpoint' => 'core/preview',
+		'nextcloud_preview_endpoint' => 'core/preview',
 
 		/*
 		 *  Path to user in Nextcloud (e.g. admin user: files/admin/)
 		 */
-		'userPath' => trailingslashit(env('WEBDAV_USER_PATH', '')),
+		'user_path' => trailingslashit(env('WEBDAV_USER_PATH', '')),
 
 		/*
 		 *  Wordpress data dir in Nextcloud
 		 */
-		'dataDir' => env('WEBDAV_DATA_DIR', 'wordpress'),
+		'data_directory' => env('WEBDAV_DATA_DIR', 'wordpress'),
 
 		/*
 		 * When a directory has this name all files within that directory are deemed to be private,
 		 * they are only accessible for logged WordPress users.
 		 */
-		'privateDirLabel' => 'PRIVATE',
+		'private_directory_label' => 'PRIVATE',
 
 		'upload' => [
 			/*
@@ -66,7 +66,7 @@ return [
 			 * Directory where uploads should be placed.
 			 * This directory should exist in Nextcloud
 			 */
-			'uploadDir' => trailingslashit(env('WEBDAV_UPLOAD_DIR', 'uploads')),
+			'upload_directory' => trailingslashit(env('WEBDAV_UPLOAD_DIR', 'uploads')),
 		],
 
 		/*
