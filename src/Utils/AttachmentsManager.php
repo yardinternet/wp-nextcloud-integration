@@ -89,15 +89,8 @@ class AttachmentsManager
 			$sizes['full'] = $sizeFull;
 		}
 
-		$baseAttributes = [
-			'mime-type' => '',
-			'filesize' => 0,
-		];
-
 		// get configured sizes, and merge with base attributes
-		$sizes = collect($sizes)->map(function (array $size) use ($baseAttributes, $file) {
-			$sizeData = array_merge($baseAttributes, $size);
-
+		$sizes = collect($sizes)->map(function (array $size) use ($file) {
 			/**
 			 * Wordpress applies some magic here. The file value from the, main, attachment is used as a base URL for the file value from the thumbnail sizes.
 			 * Thus there is also no need to add an additional hook and placeholder (metadata_webdav_item_label) to replace the path.
