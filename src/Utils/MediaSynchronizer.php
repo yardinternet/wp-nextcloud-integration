@@ -48,7 +48,7 @@ class MediaSynchronizer
 		$nonExistingFiles = $files->filter(fn (WebDavFileData $file) => $nonExistingFileIds->contains($file->id));
 
 		// create non-existing files
-		$nonExistingFiles->each(fn (WebDavFileData $file) => $this->attachments->createVirtualWebDavAttachment($file));
+		$nonExistingFiles->each(fn (WebDavFileData $file) => $this->attachments->createorUpdateVirtualWebDavAttachment($file));
 	}
 
 	/**

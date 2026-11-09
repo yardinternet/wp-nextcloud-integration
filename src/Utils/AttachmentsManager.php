@@ -37,17 +37,19 @@ class AttachmentsManager
 
 	/**
 	 * @param WebDavFileData $file file to
+	 * @param int $postId post ID if provided, post will be updated
 	 *
 	 * @return int|null Attachment ID or null if failed to make an attechment
 	 */
-	public function createVirtualWebDavAttachment(WebDavFileData $file): int|null
+	public function createOrUpdateVirtualWebDavAttachment(WebDavFileData $file, int $postId = 0): int|null
 	{
 		$attachmentData = $this->getAttachmentInsertData($file);
 
-		$postId = wp_insert_post(array_merge($attachmentData, [
+		$postId = wp_insert_post(array_merge($attachmentData, [ // TODO: updates or inserts
 			'post_content' => '',
 			'post_type' => 'attachment',
 			'post_status' => 'inherit',
+			'ID' => $postId,
 		]), true);
 
 		if (false === is_int($postId)) {
@@ -55,16 +57,16 @@ class AttachmentsManager
 		}
 
 		// Webdav attachment label
-		$metaFieldWebDavLabel = add_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), config('wp-nextcloud-integration.attachment.metadata_webdav_item_label'));
+		$metaFieldWebDavLabel = update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), config('wp-nextcloud-integration.attachment.metadata_webdav_item_label'));
 
 		// add metadata_webdav_item_label, this to clearly label that the 'attached_file' in question is not a 'real' file on this server
-		$metaFieldFileName = add_post_meta($postId, '_wp_attached_file',  config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . '/' . $this->getFileRelativeBasePath($file));
+		$metaFieldFileName = update_post_meta($postId, '_wp_attached_file',  config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . '/' . $this->getFileRelativeBasePath($file));
 
 		// Add hash to early determine if data has changed
-		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name'), $this->getAttachmentHash(null, $attachmentData));
+		$metaFieldHashCreateResult = update_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name'), $this->getAttachmentHash(null, $attachmentData));
 
 		// Nextcloud file ID
-		$metaFieldNextcloudFileId = add_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
+		$metaFieldNextcloudFileId = update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
 
 		$this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
@@ -104,7 +106,7 @@ class AttachmentsManager
 			return $size;
 		});
 
-		$metaFieldFileCreateResult = add_post_meta($postId, '_wp_attachment_metadata', [
+		$metaFieldFileCreateResult = update_post_meta($postId, '_wp_attachment_metadata', [
 			'sizes' => $sizes->toArray(),
 		]);
 	}
