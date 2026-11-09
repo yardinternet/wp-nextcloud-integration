@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Yard\Nextcloud\Enums\QueryParameters;
 
 class CacheFileResponseMiddleware
 {
@@ -17,6 +18,8 @@ class CacheFileResponseMiddleware
 	}
 
 	/**
+	 * Handle caching of response. Cache can be disabled through config or by passing a ?cache=0 query parameter.
+	 *
 	 * @param Request $request HTTP request
 	 * @param Closure $next route function
 	 *
@@ -25,7 +28,7 @@ class CacheFileResponseMiddleware
 	public function handle(Request $request, Closure $next): Response
 	{
 		// skip if caching is off
-		if (config('wp-nextcloud-integration.caching.enabled') === false) {
+		if (config('wp-nextcloud-integration.caching.enabled') === false || $request->query->getBoolean(QueryParameters::CACHE->value) === false) {
 			return $next($request);
 		}
 
