@@ -95,13 +95,13 @@ class Hooks
 			return $url;
 		}
 
-		$attachment = get_post($attachment_id);
+		$attachmentNextcloudFileId = get_post_meta($attachment_id, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
 
-		if (null === $attachment) {
+		if ('' === $attachmentNextcloudFileId) {
 			return $url;
 		}
 
-		return route('asset', $attachment->post_name);
+		return route('asset', $attachmentNextcloudFileId);
 	}
 
 	/**
@@ -129,8 +129,10 @@ class Hooks
 			return;
 		}
 
+		$attachmentNextcloudFileId = get_post_meta($post_id, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
+
 		// Delete file from Nextcloud
-		$succes = $this->webdavManager->delete($post->post_name);
+		$succes = $this->webdavManager->delete($attachmentNextcloudFileId);
 
 		if (false === $succes) {
 			\wp_trigger_error('deleteAttachment', __('Something went wrong deleting the WebDav file', 'wp-nextcloud-integration'), E_USER_ERROR);

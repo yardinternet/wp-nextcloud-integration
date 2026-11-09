@@ -63,6 +63,9 @@ class AttachmentsManager
 		// Add hash to early determine if data has changed
 		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name'), $this->getAttachmentHash(null, $attachmentData));
 
+		// Nextcloud file ID
+		$metaFieldNextcloudFileId = add_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
+
 		$this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
 		if (false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel) {
@@ -180,7 +183,8 @@ class AttachmentsManager
 			'numberposts' => $limit,
 			'author' => $authorId,
 			'post_type' => 'attachment',
-			'post_name__in' => $fileIds,
+			'meta_key' => config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'),
+			'meta_value' => $fileIds,
 		]);
 	}
 
