@@ -48,7 +48,7 @@ class MediaSynchronizer
 		$nonExistingFiles = $files->filter(fn (WebDavFileData $file) => $nonExistingFileIds->contains($file->id));
 
 		// create non-existing files
-		$nonExistingFiles->each(fn (WebDavFileData $file) => $this->attachments->createorUpdateVirtualWebDavAttachment($file));
+		$nonExistingFiles->each(fn (WebDavFileData $file) => $this->attachments->createVirtualWebDavAttachment($file));
 	}
 
 	/**
@@ -61,7 +61,24 @@ class MediaSynchronizer
 		$attachmentPosts = $this->attachments->getAttachments(); // get all attachments
 
 		foreach ($attachmentPosts as $attachmentPost) {
-			$file = $files->first(fn (WebDavFileData $file) => $file->id === $attachmentPost->post_name);
+			$nextcloudFileId = get_post_meta($attachmentPost->ID, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
+
+			$file = $files->first(fn (WebDavFileData $file) => $file->id === $nextcloudFileId);
+
+			// file got deleted in Nextcloud
+			if (null === $file) {
+				// Set deleted label as post name,
+				// this to beable to filter between normal deletes and sync deletes in 'delete_attachment' hook.
+				wp_update_post([
+					'ID' => $attachmentPost->ID,
+					'post_name' => MetaLabel::SYNC_DELETE->value,
+				]);
+
+				// Delete invalid Attachment
+				wp_delete_post($attachmentPost->ID, true);
+
+				continue;
+			}
 
 			$hash = $this->attachments->getAttachmentHash($file);
 
@@ -69,15 +86,7 @@ class MediaSynchronizer
 				continue;
 			}
 
-			// Set deleted label as post name,
-			// this to beable to filter between normal deletes and sync deletes in 'delete_attachment' hook.
-			wp_update_post([
-				'ID' => $attachmentPost->ID,
-				'post_name' => MetaLabel::SYNC_DELETE->value,
-			]);
-
-			// Delete invalid Attachment
-			wp_delete_post($attachmentPost->ID, true);
+			$this->attachments->updateVirtualWebDavAttachment($file, $attachmentPost->ID);
 		}
 	}
 
