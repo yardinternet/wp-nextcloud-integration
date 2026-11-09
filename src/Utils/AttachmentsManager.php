@@ -93,6 +93,9 @@ class AttachmentsManager
 		// Nextcloud file ID
 		$metaFieldNextcloudFileId = update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
 
+		// Nextcloud file ID
+		$metaFieldNextcloudFileId = add_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
+
 		$this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
 		if (false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel) {
