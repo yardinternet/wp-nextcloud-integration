@@ -14,10 +14,14 @@ class WebDavFileData extends FilesystemItem
 
 	public function getFileName(): string
 	{
-		$parentDirAddon = str_replace($this->getBaseUri(), '', trailingslashit($this->parentDirectory));
 		$explodedPath = explode('/', $this->path);
 
-		return ($parentDirAddon ? $parentDirAddon : '') . end($explodedPath);
+		return end($explodedPath);
+	}
+
+	public function getParentDir(): string
+	{
+		return str_replace($this->getBaseUri(), '', $this->parentDirectory);
 	}
 
 	private function getBaseUri(): string
