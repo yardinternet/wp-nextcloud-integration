@@ -86,6 +86,11 @@ return [
 		 */
 		'metakey_webdav_item_label' => '_webdav_item',
 
+		/*
+		 * Metadata key of meta entry that stores 'metadata_webdav_item_label'
+		 */
+		'metakey_nextcloud_file_id' => '_nextcloud_file_id',
+
 		'preview' => [
 			/*
 			 * Enable previews
