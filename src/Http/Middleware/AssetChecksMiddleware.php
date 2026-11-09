@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Webmozart\Assert\Assert;
+use Yard\Nextcloud\Enums\QueryParameters;
 use Yard\Nextcloud\Utils\AttachmentsManager;
 
 class AssetChecksMiddleware
@@ -22,29 +23,27 @@ class AssetChecksMiddleware
 		$explodedUri = explode('/', untrailingslashit($request->getPathInfo()));
 		$attachmentPostId = array_pop($explodedUri);
 
-		if (false === $this->doesAssetExistAndMayUserAccessIt($attachmentPostId)) {
-			return response(null, 404);
-		}
-
-		return $next($request);
-	}
-
-	// checks if attachment exists in WP
-	private function doesAssetExistAndMayUserAccessIt(string $attachmentPostId): bool
-	{
 		$wpAttachment = $this->attachments->getAttachmentByFileId($attachmentPostId);
 
 		if (false === $this->doesAssetExist($wpAttachment)) {
-			return false;
+			return $this->notFoundResponse();
 		}
 
 		Assert::isInstanceOf($wpAttachment, \WP_Post::class);
 
 		if (false === $this->isAssetPrivate($wpAttachment)) {
-			return true;
+			return $next($request);
 		}
 
-		return wp_get_current_user()->has_cap(config('wp-nextcloud-integration.attachment.private.user_capability_key'));
+		// Private assets should never be cached, this because the cache storage may be publicly accessible
+		$request->merge([QueryParameters::CACHE->value => false]);
+
+		return wp_get_current_user()->has_cap(config('wp-nextcloud-integration.attachment.private.user_capability_key')) ? $next($request) : $this->notFoundResponse();
+	}
+
+	private function notFoundResponse(): Response
+	{
+		return response(null, 404);
 	}
 
 	// checks if attachment exists in WP
