@@ -93,12 +93,9 @@ class AttachmentsManager
 		// Nextcloud file ID
 		$metaFieldNextcloudFileId = update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
 
-		// Nextcloud file ID
-		$metaFieldNextcloudFileId = add_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
+		$sizes = $this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
-		$this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
-
-		if (false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel) {
+		if (false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel || false === $sizes) {
 			return null;
 		}
 
@@ -108,27 +105,12 @@ class AttachmentsManager
 	/**
 	 * Sets thumbnail metadata for Attachment.
 	 */
-	private function setVirtualWebDavAttachmentPreviewMeta(WebDavFileData $file, int $postId): void
+	private function setVirtualWebDavAttachmentPreviewMeta(WebDavFileData $file, int $postId): bool
 	{
-		// using -1 causes preview() to return full size
-		$sizeFull = [
-			'width' => -1,
-			'height' => -1,
-		];
-
-		$sizes = (array) config('wp-nextcloud-integration.attachment.preview.sizes');
-
-		if (false === ($sizes['full'] ?? false)) {
-			$sizes['full'] = $sizeFull;
-		}
+		$missingMetaSizes = wp_get_missing_image_subsizes($postId);
 
 		// get configured sizes, and merge with base attributes
-		$sizes = collect($sizes)->map(function (array $size) use ($file) {
-			/**
-			 * Wordpress applies some magic here. The file value from the, main, attachment is used as a base URL for the file value from the thumbnail sizes.
-			 * Thus there is also no need to add an additional hook and placeholder (metadata_webdav_item_label) to replace the path.
-			 * When adding the path (value of 'file') with the right structure. Corresponding to the custom route ('preview') the thumbnail should be fetched.
-			 */
+		$sizes = collect($missingMetaSizes)->map(function (array $size) use ($file) {
 			$size['file'] = "preview/{$size['height']}/{$size['width']}/{$file->id}";
 
 			return $size;
@@ -137,6 +119,8 @@ class AttachmentsManager
 		$metaFieldFileCreateResult = update_post_meta($postId, '_wp_attachment_metadata', [
 			'sizes' => $sizes->toArray(),
 		]);
+
+		return false !== $metaFieldFileCreateResult;
 	}
 
 	/**

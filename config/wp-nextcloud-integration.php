@@ -96,20 +96,6 @@ return [
 			 * Enable previews
 			 */
 			'enabled' => true,
-
-			/*
-			 * Attachment thumbnail sizes
-			 */
-			'sizes' => [
-				'medium' => [
-					'width' => 250,
-					'height' => 250,
-				],
-				'thumbnail' => [
-					'width' => 150,
-					'height' => 150,
-				],
-			],
 		],
 
 		'private' => [
