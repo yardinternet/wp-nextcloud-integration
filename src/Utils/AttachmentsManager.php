@@ -59,11 +59,11 @@ class AttachmentsManager
 	/**
 	 * @param WebDavFileData $file file to
 	 * @param int $postId post ID if provided, post will be updated
-	 * @param object $postInsertFunction wp insert function wp_update_post or wp_insert_post
+	 * @param callable $postInsertFunction wp insert function wp_update_post or wp_insert_post
 	 *
 	 * @return int|null Attachment ID or null if failed to make an attechment
 	 */
-	private function createOrUpdateVirtualWebDavAttachment(WebDavFileData $file, object $postInsertFunction, int $postId = 0, bool $excludePostTitle = false): int|null
+	private function createOrUpdateVirtualWebDavAttachment(WebDavFileData $file, callable $postInsertFunction, int $postId = 0, bool $excludePostTitle = false): int|null
 	{
 		$attachmentData = $this->getAttachmentInsertData($file);
 
