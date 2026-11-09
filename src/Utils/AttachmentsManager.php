@@ -95,7 +95,7 @@ class AttachmentsManager
 
 		$sizes = $this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
-		if (false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel || false === $sizes) {
+		if (false === $metaFieldNextcloudFileId || false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel || false === $sizes) {
 			return null;
 		}
 
