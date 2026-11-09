@@ -54,11 +54,11 @@ class AttachmentsManager
 			return null;
 		}
 
-		// set file path placeholder
+		// Webdav attachment label
 		$metaFieldWebDavLabel = add_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), config('wp-nextcloud-integration.attachment.metadata_webdav_item_label'));
 
 		// add metadata_webdav_item_label, this to clearly label that the 'attached_file' in question is not a 'real' file on this server
-		$metaFieldFileName = add_post_meta($postId, '_wp_attached_file',  config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . '/' . $file->getFileName());
+		$metaFieldFileName = add_post_meta($postId, '_wp_attached_file',  config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . '/' . $this->getFileRelativeBasePath($file));
 
 		// Add hash to early determine if data has changed
 		$metaFieldHashCreateResult = add_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name'), $this->getAttachmentHash(null, $attachmentData));
@@ -117,11 +117,16 @@ class AttachmentsManager
 			'post_author' => $this->nextcloudBotUserId,
 			'guid' => route('asset', $file->id),
 			'post_mime_type' => $file->mimeType,
-			'post_title' => $file->getFileName(),
+			'post_title' => $this->getFileRelativeBasePath($file),
 			'post_name' => $file->id,
 			'post_date' => get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s')),
 			'post_date_gmt' => $file->lastModified->format('Y-m-d H:i:s'),
 		];
+	}
+
+	private function getFileRelativeBasePath(WebDavFileData $file): string
+	{
+		return trailingslashit($file->getParentDir()) . $file->getFileName();
 	}
 
 	/**
