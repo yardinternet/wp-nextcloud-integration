@@ -53,7 +53,7 @@ class AttachmentsManager
 	 */
 	public function updateVirtualWebDavAttachment(WebDavFileData $file, int $postId): int|null
 	{
-		return $this->createOrUpdateVirtualWebDavAttachment($file, wp_update_post(...), $postId);
+		return $this->createOrUpdateVirtualWebDavAttachment($file, wp_update_post(...), $postId, true);
 	}
 
 	/**
@@ -63,9 +63,13 @@ class AttachmentsManager
 	 *
 	 * @return int|null Attachment ID or null if failed to make an attechment
 	 */
-	private function createOrUpdateVirtualWebDavAttachment(WebDavFileData $file, object $postInsertFunction, int $postId = 0): int|null
+	private function createOrUpdateVirtualWebDavAttachment(WebDavFileData $file, object $postInsertFunction, int $postId = 0, bool $excludePostTitle = false): int|null
 	{
 		$attachmentData = $this->getAttachmentInsertData($file);
+
+		if ($excludePostTitle) {
+			unset($attachmentData['post_title']);
+		}
 
 		$postId = $postInsertFunction(array_merge($attachmentData, [
 			'post_type' => 'attachment',
