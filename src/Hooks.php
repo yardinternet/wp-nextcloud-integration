@@ -162,6 +162,39 @@ class Hooks
 
 		return $actions;
 	}
+
+	#[Filter('attachment_fields_to_edit')]
+	public function addPrivateAssetCheckbox(array $form_fields, \WP_Post|null $post): array
+	{
+		if (false === $this->isPostWebDavAttachment($post->ID)) {
+			return $form_fields;
+		}
+
+		$isAssetPrivate = $this->isAssetPrivate($post);
+
+		$selectName = AttachmentFormLabels::SELECT_KEY->value;
+		$inputId = "attachments-{$post->ID}-{$selectName}";
+		$inputName = "attachments[{$post->ID}][{$selectName}]";
+
+		$labelPublic = __('Publiek bestand', 'wp-nextcloud-integration');
+		$publicValue = AttachmentFormLabels::PUBLIC_ASSET_LABEL->value;
+
+		$labelPrivate = __('Privé bestand', 'wp-nextcloud-integration');
+		$privateValue = AttachmentFormLabels::PRIVATE_ASSET_LABEL->value;
+
+		$html = "<select id='{$inputId}' name='{$inputName}'><option " . ($isAssetPrivate ? '' : 'selected') .
+			" value='{$publicValue}'>{$labelPublic}</option> <option " . ($isAssetPrivate ? 'selected' : '') .
+			" value='{$privateValue}'>{$labelPrivate}</option></select>";
+
+		$form_fields['webdav_private_asset'] = [
+			'label' => 'Nextcloud',
+			'input' => 'html',
+			'html' => $html,
+		];
+
+		return $form_fields;
+	}
+
 	#[Action('attachment_submitbox_misc_actions', 20)]
 	public function addUploadToNextcloudButton(\WP_Post $post): void
 	{

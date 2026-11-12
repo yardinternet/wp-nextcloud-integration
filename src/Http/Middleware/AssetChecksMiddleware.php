@@ -9,10 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Webmozart\Assert\Assert;
 use Yard\Nextcloud\Enums\QueryParameters;
+use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\AttachmentsManager;
 
 class AssetChecksMiddleware
 {
+	use Helpers;
+
 	public function __construct(
 		private AttachmentsManager $attachments,
 	) {
@@ -50,14 +53,5 @@ class AssetChecksMiddleware
 	private function doesAssetExist(\WP_Post|null $wpAttachment): bool
 	{
 		return null !== $wpAttachment;
-	}
-
-	// checks if asset is in private dir
-	private function isAssetPrivate(\WP_Post $wpAttachment): bool
-	{
-		$filePath = get_post_meta($wpAttachment->ID, '_wp_attached_file', true);
-		$pathItems = explode('/', $filePath ?? '');
-
-		return in_array(config('wp-nextcloud-integration.nextcloud.private_directory_label'), $pathItems);
 	}
 }
