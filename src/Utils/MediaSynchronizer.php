@@ -8,7 +8,7 @@ use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\WebDavFileData;
-use Yard\Nextcloud\Enums\MetaLabel;
+use Yard\Nextcloud\Enums\MetaLabels;
 
 #[Singleton]
 class MediaSynchronizer
@@ -71,7 +71,7 @@ class MediaSynchronizer
 				// this to beable to filter between normal deletes and sync deletes in 'delete_attachment' hook.
 				wp_update_post([
 					'ID' => $attachmentPost->ID,
-					'post_name' => MetaLabel::SYNC_DELETE->value,
+					'post_name' => MetaLabels::SYNC_DELETE->value,
 				]);
 
 				// Delete invalid Attachment

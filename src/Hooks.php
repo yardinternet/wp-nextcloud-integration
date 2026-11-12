@@ -7,7 +7,7 @@ namespace Yard\Nextcloud;
 use Illuminate\Support\Facades\App;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
-use Yard\Nextcloud\Enums\MetaLabel;
+use Yard\Nextcloud\Enums\MetaLabels;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\MediaSynchronizer;
 use Yard\Nextcloud\Utils\WebdavManager;
@@ -59,7 +59,7 @@ class Hooks
 		// set manual upload label (tmp)
 		$explodedName = explode('.', $file['name']);
 		$extension = array_pop($explodedName);
-		$file['name'] = MetaLabel::MANUAL_UPLOAD->value . '.' . $extension;
+		$file['name'] = MetaLabels::MANUAL_UPLOAD->value . '.' . $extension;
 
 		return $file;
 	}
@@ -73,7 +73,7 @@ class Hooks
 
 		$attachment = get_post($post_id);
 
-		if (null === $attachment || $attachment->post_title !== MetaLabel::MANUAL_UPLOAD->value) {
+		if (null === $attachment || $attachment->post_title !== MetaLabels::MANUAL_UPLOAD->value) {
 			return;
 		}
 
@@ -125,7 +125,7 @@ class Hooks
 		// If not WebDav attachment, do normal delete
 		// If it is a WebDav attachment but 'allow_deleting' is false, do normal delete (it will be re-added on the next sync)
 		// If post_name = SYNC_DELETE it was deleted during sync (checkExistingWebDavAttachments())
-		if (false === $this->isPostWebDavAttachment($post_id) || false === config('wp-nextcloud-integration.nextcloud.allow_deleting') || strtoupper($post->post_name) === MetaLabel::SYNC_DELETE->value) {
+		if (false === $this->isPostWebDavAttachment($post_id) || false === config('wp-nextcloud-integration.nextcloud.allow_deleting') || strtoupper($post->post_name) === MetaLabels::SYNC_DELETE->value) {
 			return;
 		}
 
