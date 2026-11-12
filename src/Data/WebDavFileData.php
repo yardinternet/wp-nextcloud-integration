@@ -21,7 +21,7 @@ class WebDavFileData extends FilesystemItem
 
 	public function getParentDir(): string
 	{
-		return str_replace($this->getBaseUri(), '', $this->parentDirectory);
+		return str_replace($this->getBaseUri(), '', trailingslashit($this->parentDirectory));
 	}
 
 	private function getBaseUri(): string

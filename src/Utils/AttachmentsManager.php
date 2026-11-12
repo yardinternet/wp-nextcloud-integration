@@ -67,8 +67,8 @@ class AttachmentsManager
 	{
 		$attachmentData = $this->getAttachmentInsertData($file);
 
-		if ($excludePostTitle) {
-			unset($attachmentData['post_title']);
+		if (false === $excludePostTitle) {
+			$attachmentData['post_title'] = $this->getFileRelativeBasePath($file);
 		}
 
 		$postId = $postInsertFunction(array_merge($attachmentData, [
@@ -109,6 +109,11 @@ class AttachmentsManager
 	{
 		$missingMetaSizes = wp_get_missing_image_subsizes($postId);
 
+		// if array empty the sizes are already set
+		if ([] === $missingMetaSizes) {
+			return true;
+		}
+
 		// get configured sizes, and merge with base attributes
 		$sizes = collect($missingMetaSizes)->map(function (array $size) use ($file) {
 			$size['file'] = "preview/{$size['height']}/{$size['width']}/{$file->id}";
@@ -134,7 +139,6 @@ class AttachmentsManager
 			'post_author' => $this->nextcloudBotUserId,
 			'guid' => route('asset', $file->id),
 			'post_mime_type' => $file->mimeType,
-			'post_title' => $this->getFileRelativeBasePath($file),
 			'post_name' => $file->id,
 			'post_date' => get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s')),
 			'post_date_gmt' => $file->lastModified->format('Y-m-d H:i:s'),
