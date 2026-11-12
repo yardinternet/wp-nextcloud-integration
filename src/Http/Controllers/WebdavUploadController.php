@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yard\Nextcloud\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
+use Yard\Logging\Log;
+use Yard\Nextcloud\Utils\AttachmentsManager;
+use Yard\Nextcloud\Utils\WebdavManager;
+
+class WebdavUploadController
+{
+	public function __construct(
+		private WebdavManager $webdavManager,
+		private AttachmentsManager $attachmentsManager,
+	) {
+	}
+
+	/**
+	 * Uploads existing asset to Nextcloud
+	 *
+	 * @param string $attachmentId WordPress attachment ID
+	 */
+	public function upload(int $attachmentId): RedirectResponse|Response
+	{
+		if (false === current_user_can('upload_files')) {
+			return response(null, 403);
+		}
+
+		$attachment = get_post($attachmentId);
+
+		if (null === $attachment) {
+			return response(null, 404);
+		}
+
+		$fileData = $this->getFiles($attachmentId);
+
+		if (null === $fileData) {
+			return response(__('Something went wrong retrieving information about the file', 'wp-nextcloud-integration'), 500);
+		}
+
+		$uploadPath = $this->webdavManager->upload($fileData['name'], $fileData['data']);
+
+		$areFilesDeleted = $this->deleteFiles($fileData['paths']);
+
+		if (false === $uploadPath || false === $areFilesDeleted) {
+			return response(__('Something went wrong uploading the file to WebDav', 'wp-nextcloud-integration'), 500);
+		}
+
+		// request uploaded file and get Nextcloud information
+		$nextcloudAsset = $this->webdavManager->getFileInformation($uploadPath);
+
+		// Update post
+		$this->attachmentsManager->updateVirtualWebDavAttachment($nextcloudAsset, $attachmentId);
+
+		return response()->redirectTo(wp_get_referer() ?: '/wp/wp-admin/upload.php');
+	}
+
+	/**
+	 * Get file paths and data
+	 *
+	 * @param int $postId attachment ID
+	 *
+	 * @return array<string, mixed>|null list of files linked to attachment
+	 */
+	private function getFiles(int $attachmentId): array|null
+	{
+		$attachmentMeta = get_post_meta($attachmentId, '_wp_attachment_metadata', true);
+		$filePath = get_post_meta($attachmentId, '_wp_attached_file', true);
+
+		if (false === $filePath || false === $attachmentMeta) {
+			return null;
+		}
+
+		$explodedPath = explode('/', $filePath);
+		$fileName = array_pop($explodedPath);
+
+		$basePath = wp_get_upload_dir()['basedir'] . '/' . implode('/', $explodedPath);
+
+		$files = [
+			$attachmentMeta['original_image'],
+			$fileName,
+		];
+
+		foreach ($attachmentMeta['sizes'] as $value) {
+			$files[] = $value['file'];
+		}
+
+		// add absolute path
+		foreach ($files as $key => $file) {
+			$files[$key] = $basePath . '/' . $file;
+		}
+
+		try {
+			$fileContent = file_get_contents($files[0]);
+		} catch (\Exception $e) {
+			Log::error($e->getMessage());
+
+			return null;
+		}
+
+		if (false === $fileContent) {
+			return null;
+		}
+
+		return [
+			'paths' => $files,
+			'name' => $attachmentMeta['original_image'],
+			'data' => $fileContent, // first entry is the original file
+		];
+	}
+
+	private function deleteFiles(array $files): bool
+	{
+		foreach ($files as $file) {
+			$success = wp_delete_file($file);
+
+			if (false === $success) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+}

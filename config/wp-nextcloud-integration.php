@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 return [
 	/*
+	 * API base URL
+	 */
+	'api_base_url' => 'webdav',
+
+	/*
 	 * URL path, visible, custom routes that serves the assets
 	 */
-	'asset_url' => '/webdav/asset',
+	'asset_url' => 'asset',
 
 	/*
 	 * The Wordpress user that 'owns' the files (the post entries) synced by this plugin
