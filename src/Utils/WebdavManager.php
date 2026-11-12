@@ -20,6 +20,8 @@ class WebdavManager
 {
 	private Client $client;
 
+	private array $propFindDataParameters;
+
 	public function __construct()
 	{
 		$this->client = new Client([
@@ -28,11 +30,36 @@ class WebdavManager
 			'password' => config('wp-nextcloud-integration.nextcloud.login.password'),
 			'authType' => 1, // set auth mode to basic auth. This to ensure other endpoint request also work
 		]);
+
+		$this->propFindDataParameters = [
+			WebDavDataKeys::$CONTENT_TYPE,
+			WebDavDataKeys::$LAST_MODIFIED,
+			NextcloudDataKeys::$CHECKSUM,
+			NextcloudDataKeys::$ID,
+			NextcloudDataKeys::$DISPLAYNAME,
+			NextcloudDataKeys::$OWNER_ID,
+			NextcloudDataKeys::$FILE_COUNT,
+		];
 	}
 
 	private function getUserPathDav(string $path): string
 	{
 		return config('wp-nextcloud-integration.nextcloud.user_path') . $path;
+	}
+
+	public function getFileInformation(string $directory): WebDavFileData
+	{
+		try {
+			$items = collect($this->client->propFind($directory, $this->propFindDataParameters, 1));
+		} catch (\Exception $e) {
+			Log::error($e->getMessage());
+
+			return null;
+		}
+
+		$structuredItemData = $this->determineDirectoryAndSanitizeDir($items);
+
+		return WebDavFileData::from($structuredItemData->first());
 	}
 
 	/**
@@ -44,15 +71,7 @@ class WebdavManager
 	{
 		try {
 			// request data
-			$items = collect($this->client->propFind($this->getUserPathDav($directory), [
-				WebDavDataKeys::$CONTENT_TYPE,
-				WebDavDataKeys::$LAST_MODIFIED,
-				NextcloudDataKeys::$CHECKSUM,
-				NextcloudDataKeys::$ID,
-				NextcloudDataKeys::$DISPLAYNAME,
-				NextcloudDataKeys::$OWNER_ID,
-				NextcloudDataKeys::$FILE_COUNT,
-			], PHP_INT_MAX)); // @phpstan-ignore argument.type
+			$items = collect($this->client->propFind($this->getUserPathDav($directory), $this->propFindDataParameters, PHP_INT_MAX)); // @phpstan-ignore argument.type
 		} catch (\Exception $e) {
 			Log::error($e->getMessage());
 
@@ -65,6 +84,8 @@ class WebdavManager
 	}
 
 	/**
+	 * Sanitize propFind response
+	 *
 	 * @param Collection<string, mixed> $items propFind item data
 	 *
 	 * @return Collection<string, mixed> sanitized data ready for formating with FilesystemItem
@@ -214,8 +235,13 @@ class WebdavManager
 
 	/**
 	 * Upload to file to
+	 *
+	 * @param string $fileName name of file
+	 * @param string $contents file contents
+	 *
+	 * @return string|bool returns file path if uploaded successfully
 	 */
-	public function upload(string $fileName, string $contents): bool
+	public function upload(string $fileName, string $contents): string|bool
 	{
 		$path = trailingslashit('/' . config('wp-nextcloud-integration.nextcloud.nextcloud_base_uri') .
 				config('wp-nextcloud-integration.nextcloud.user_path') .
@@ -234,7 +260,7 @@ class WebdavManager
 
 		// The file is created when status is 201.
 		if (201 === $response['statusCode']) {
-			return true;
+			return $path;
 		}
 
 		Log::error('Error during WebDav upload: ' . $response['statusCode'] . '. Body: ' . $response['body']);

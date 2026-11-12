@@ -7,6 +7,7 @@ namespace Yard\Nextcloud;
 use Illuminate\Support\Facades\App;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
+use Yard\Nextcloud\Enums\AttachmentFormLabels;
 use Yard\Nextcloud\Enums\MetaLabels;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\MediaSynchronizer;
@@ -160,5 +161,17 @@ class Hooks
 		unset($actions['edit']);
 
 		return $actions;
+	}
+	#[Action('attachment_submitbox_misc_actions', 20)]
+	public function addUploadToNextcloudButton(\WP_Post $post): void
+	{
+		if (true === $this->isPostWebDavAttachment($post->ID)) {
+			return;
+		}
+
+		$buttonText = __('Upload naar Nextcloud', 'wp-nextcloud-integration');
+		$uploadToNextcloudHref = route('upload_to_nextcloud', $post->ID);
+
+		echo "<div class='misc-pub-section yard-upload-nextcloud'><a class='button-secondary' href='{$uploadToNextcloudHref}'>{$buttonText}</a></div>";
 	}
 }
