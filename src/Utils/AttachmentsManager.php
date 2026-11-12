@@ -107,7 +107,11 @@ class AttachmentsManager
 	 */
 	private function setVirtualWebDavAttachmentPreviewMeta(WebDavFileData $file, int $postId): bool
 	{
-		$missingMetaSizes = wp_get_missing_image_subsizes($postId);
+		if (false === function_exists('wp_get_missing_image_subsizes')) {
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+		}
+
+		$missingMetaSizes = \wp_get_missing_image_subsizes($postId);
 
 		// if array empty the sizes are already set
 		if ([] === $missingMetaSizes) {
