@@ -84,11 +84,11 @@ class AttachmentsManager
 		// Webdav attachment label
 		$metaFieldWebDavLabel = update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), config('wp-nextcloud-integration.attachment.metadata_webdav_item_label'));
 
-		// add metadata_webdav_item_label, this to clearly label that the 'attached_file' in question is not a 'real' file on this server
-		$metaFieldFileName = update_post_meta($postId, '_wp_attached_file',  config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . '/' . $this->getFileRelativeBasePath($file));
+		$nextcloudFilePath = $this->getAttachedFilePathFromFile($file);
+		$metaFieldFileName = $this->setAttachedFileMetadata($postId, $nextcloudFilePath);
 
 		// Add hash to early determine if data has changed
-		$metaFieldHashCreateResult = update_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name'), $this->getAttachmentHash(null, $attachmentData));
+		$metaFieldHashCreateResult = $this->setHashMetadata($postId, $this->getAttachmentHash($file->id, $nextcloudFilePath, get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s'))));
 
 		// Nextcloud file ID
 		$metaFieldNextcloudFileId = update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
@@ -100,6 +100,22 @@ class AttachmentsManager
 		}
 
 		return $postId;
+	}
+
+	public function setHashMetadata(int $postId, string $hash): int|bool
+	{
+		return update_post_meta($postId, config('wp-nextcloud-integration.attachment.hash_meta_key_name'), $hash);
+	}
+
+	public function setAttachedFileMetadata(int $postId, string $path): int|bool
+	{
+		// add metadata_webdav_item_label, this to clearly label that the 'attached_file' in question is not a 'real' file on this server
+		return update_post_meta($postId, '_wp_attached_file',  $path);
+	}
+
+	public function getAttachedFilePathFromFile(WebDavFileData $file): string
+	{
+		return config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . '/' . $this->getFileRelativeBasePath($file);
 	}
 
 	/**
@@ -155,20 +171,19 @@ class AttachmentsManager
 	}
 
 	/**
-	 * @param WebDavFileData|null $file the file
-	 * @param array<string, mixed> $insertData
+	 * @param string $nextcloudFileId ID of file in Nextcloud
+	 * @param string $nextcloudFilePath path in Nextcloud, must be in same, format, as _wp_attached_file value
+	 * @param string $lastModifiedDate make sure this date is in the same format as 'post_date' in the WP post
 	 *
-	 * @return string hash of attachment
+	 * @return string the hash
 	 */
-	public function getAttachmentHash(WebDavFileData|null $file, array $insertData = []): string
+	public function getAttachmentHash(string $nextcloudFileId, string $nextcloudFilePath = '', string $lastModifiedDate = ''): string
 	{
-		$data = $insertData;
-
-		if (null !== $file) {
-			$data = $this->getAttachmentInsertData($file);
-		}
-
-		return hash('crc32', json_encode($data) ?: '');
+		return hash('crc32', json_encode([
+			$nextcloudFileId,
+			$nextcloudFilePath,
+			$lastModifiedDate,
+		]) ?: '');
 	}
 
 	// Checks whatever the given hash is the same as the stored hash
