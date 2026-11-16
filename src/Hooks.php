@@ -10,6 +10,7 @@ use Yard\Hook\Filter;
 use Yard\Nextcloud\Enums\AttachmentFormLabels;
 use Yard\Nextcloud\Enums\MetaLabels;
 use Yard\Nextcloud\Traits\Helpers;
+use Yard\Nextcloud\Utils\AttachmentsManager;
 use Yard\Nextcloud\Utils\MediaSynchronizer;
 use Yard\Nextcloud\Utils\WebdavManager;
 
@@ -19,13 +20,16 @@ class Hooks
 
 	private MediaSynchronizer $mediaSynchronizer;
 	private WebdavManager $webdavManager;
+	private AttachmentsManager $attachmentsManager;
 
 	public function __construct(
 		MediaSynchronizer|null $mediaSynchronizer = null,
 		WebdavManager|null $webdavManager = null,
+		AttachmentsManager|null $attachmentsManager = null,
 	) {
 		$this->mediaSynchronizer = $mediaSynchronizer ?? App::make(MediaSynchronizer::class);
 		$this->webdavManager = $webdavManager ?? App::make(WebdavManager::class);
+		$this->attachmentsManager = $attachmentsManager ?? App::make(AttachmentsManager::class);
 	}
 
 	/**
@@ -193,6 +197,53 @@ class Hooks
 		];
 
 		return $form_fields;
+	}
+
+	#[Filter('attachment_fields_to_save')]
+	public function checkForChangeToPrivateLabel(array $post, array $attachment): array
+	{
+		if (false === $this->isPostWebDavAttachment($post['ID']) || false === isset($attachment[AttachmentFormLabels::SELECT_KEY->value])) {
+			return $post;
+		}
+
+		$fileMoved = null;
+		$isPrivate = $this->isAssetPrivate($post['ID']);
+
+		switch ($attachment[AttachmentFormLabels::SELECT_KEY->value]) {
+			case AttachmentFormLabels::PUBLIC_ASSET_LABEL->value:
+				if (true === $isPrivate) {
+					$fileMoved = $this->webdavManager->move($post['post_name'], config('wp-nextcloud-integration.nextcloud.visibility.public_central_directory'));
+				}
+
+				break;
+			case AttachmentFormLabels::PRIVATE_ASSET_LABEL->value:
+				if (false === $isPrivate) {
+					$fileMoved = $this->webdavManager->move($post['post_name'], config('wp-nextcloud-integration.nextcloud.visibility.private_central_directory'));
+				}
+
+				break;
+			default:
+				return $post;
+		}
+
+		// no file moved
+		if (null === $fileMoved) {
+			return $post;
+		}
+
+		if (false === $fileMoved) {
+			\wp_trigger_error('deleteAttachment', __('Something went wrong moving the WebDav file', 'wp-nextcloud-integration'), E_USER_ERROR);
+		}
+
+		// update file path in metadata
+
+		$nextcloudFilePath = config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . $fileMoved; // $fileMoved starts with /
+		$this->attachmentsManager->setAttachedFileMetadata($post['ID'], $nextcloudFilePath);
+
+		// update hash
+		$this->attachmentsManager->setHashMetadata($post['ID'], $this->attachmentsManager->getAttachmentHash($post['post_name'], $nextcloudFilePath, get_the_date('Y-m-d H:i:s', $post['ID'])));
+
+		return $post;
 	}
 
 	#[Action('attachment_submitbox_misc_actions', 20)]

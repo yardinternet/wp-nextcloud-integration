@@ -8,7 +8,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Yard\Logging\Log;
 use Yard\Nextcloud\Traits\Helpers;
-use Yard\Nextcloud\Utils\AttachmentsManager;
 use Yard\Nextcloud\Utils\WebdavManager;
 
 class WebdavUploadController
