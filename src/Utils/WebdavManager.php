@@ -228,7 +228,7 @@ class WebdavManager
 	 */
 	public function getPreview(string $fileId, int $height, int $width): FileData
 	{
-		$previewEndpoint = config('wp-nextcloud-integration.nextcloud.nextcloud_domain') . config('wp-nextcloud-integration.nextcloud.nextcloud_preview_endpoint');
+		$previewEndpoint = trailingslashit(config('wp-nextcloud-integration.nextcloud.nextcloud_domain')) . config('wp-nextcloud-integration.nextcloud.nextcloud_preview_endpoint');
 
 		return FileData::from($this->client->request('GET', $previewEndpoint . "?fileId={$fileId}&x={$width}&y={$height}"));
 	}
