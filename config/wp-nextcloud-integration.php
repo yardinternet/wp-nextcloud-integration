@@ -55,11 +55,31 @@ return [
 		 */
 		'data_directory' => env('WEBDAV_DATA_DIR', 'wordpress'),
 
-		/*
-		 * When a directory has this name all files within that directory are deemed to be private,
-		 * they are only accessible for logged WordPress users.
-		 */
-		'private_directory_label' => 'PRIVATE',
+		'visibility' => [
+			/*
+			 * When a directory has this name all files within that directory are deemed to be private,
+			 * they are only accessible for logged WordPress users.
+			 */
+			'private_directory_label' => 'private',
+
+			/*
+			 * Central private directory (make sure, name is the same as 'directory_label')
+			 * When changing file visibility within WordPress the file will be moved to this folder.
+			 * If marked as 'private'
+			 *
+			 * Make sure this directory exists in Nextcloud
+			 */
+			'private_central_directory' => '/private',
+
+			/*
+			 * Central private directory (make sure, name is the same as 'directory_label')
+			 * When changing file visibility within WordPress the file will be moved to this folder.
+			 * If marked as 'private'
+			 *
+			 * Make sure this directory exists in Nextcloud
+			 */
+			'public_central_directory' => '/public',
+		],
 
 		'upload' => [
 			/*
