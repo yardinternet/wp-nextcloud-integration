@@ -170,7 +170,7 @@ class Hooks
 			return $form_fields;
 		}
 
-		$isAssetPrivate = $this->isAssetPrivate($post);
+		$isAssetPrivate = $this->isAssetPrivate($post->ID);
 
 		$selectName = AttachmentFormLabels::SELECT_KEY->value;
 		$inputId = "attachments-{$post->ID}-{$selectName}";
