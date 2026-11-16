@@ -38,7 +38,7 @@ return [
 		/*
 		 * Domain of Nextcloud instance
 		 */
-		'nextcloud_domain' => trailingslashit(env('NEXTCLOUD_DOMAIN')),
+		'nextcloud_domain' => env('NEXTCLOUD_DOMAIN'),
 
 		/*
 		 * Nextcloud preview endpoint
