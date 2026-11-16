@@ -17,7 +17,7 @@ trait Helpers
 		$filePath = get_post_meta($postId, '_wp_attached_file', true);
 		$pathItems = explode('/', $filePath ?? '');
 
-		return in_array(config('wp-nextcloud-integration.nextcloud.private.directory_label'), $pathItems);
+		return in_array(config('wp-nextcloud-integration.nextcloud.visibility.private_directory_label'), $pathItems);
 	}
 
 	private function pathGetFilename(string $path): string
