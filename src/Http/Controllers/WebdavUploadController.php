@@ -7,11 +7,14 @@ namespace Yard\Nextcloud\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Yard\Logging\Log;
+use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\AttachmentsManager;
 use Yard\Nextcloud\Utils\WebdavManager;
 
 class WebdavUploadController
 {
+	use Helpers;
+
 	public function __construct(
 		private WebdavManager $webdavManager,
 		private AttachmentsManager $attachmentsManager,
@@ -74,14 +77,12 @@ class WebdavUploadController
 			return null;
 		}
 
-		$explodedPath = explode('/', $filePath);
-		$fileName = array_pop($explodedPath);
-
-		$basePath = wp_get_upload_dir()['basedir'] . '/' . implode('/', $explodedPath);
+		$pathInformation = $this->pathInformation($filePath);
+		$basePath = wp_get_upload_dir()['basedir'] . '/' . $pathInformation['basedir'];
 
 		$files = [
 			$attachmentMeta['original_image'],
-			$fileName,
+			$pathInformation['filename'],
 		];
 
 		foreach ($attachmentMeta['sizes'] as $value) {

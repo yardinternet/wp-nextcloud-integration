@@ -23,8 +23,7 @@ class AssetChecksMiddleware
 
 	public function handle(Request $request, Closure $next): Response
 	{
-		$explodedUri = explode('/', untrailingslashit($request->getPathInfo()));
-		$attachmentPostId = array_pop($explodedUri);
+		$attachmentPostId = $this->pathGetFilename($request->getPathInfo());
 
 		$wpAttachment = $this->attachments->getAttachmentByFileId($attachmentPostId);
 

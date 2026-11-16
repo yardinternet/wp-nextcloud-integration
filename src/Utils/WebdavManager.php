@@ -14,10 +14,13 @@ use Yard\Nextcloud\Constants\WebDavDataKeys;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\FileData;
 use Yard\Nextcloud\Data\WebDavFileData;
+use Yard\Nextcloud\Traits\Helpers;
 
 #[Singleton]
 class WebdavManager
 {
+	use Helpers;
+
 	private Client $client;
 
 	private array $propFindDataParameters;
@@ -93,16 +96,14 @@ class WebdavManager
 	private function determineDirectoryAndSanitizeDir(Collection $items): Collection
 	{
 		return $items->map(function (array $item, string $key) {
-			$explodedPath = explode('/', untrailingslashit($key)); // explode on /, remove trailing to always get a good value for the filename
-			$fileName = array_pop($explodedPath);
-			$dir = implode('/', $explodedPath);
+			$pathInfo = $this->pathInformation($key);
 
 			// if $fileName suitable on '.' it's probably a directory
-			$isDirectory = count(explode('.', $fileName)) <= 1;
+			$isDirectory = count(explode('.', $pathInfo['filename'])) <= 1;
 
 			return [
 				'path' => $key,
-				'parentDirectory' => $dir,
+				'parentDirectory' => $pathInfo['basedir'],
 				'isDirectory' => $isDirectory,
 				...$this->sanitizeItem($item),
 			];
