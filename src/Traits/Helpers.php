@@ -12,9 +12,9 @@ trait Helpers
 	}
 
 	// checks if asset is in private dir
-	private function isAssetPrivate(\WP_Post $wpAttachment): bool
+	private function isAssetPrivate(int $postId): bool
 	{
-		$filePath = get_post_meta($wpAttachment->ID, '_wp_attached_file', true);
+		$filePath = get_post_meta($postId, '_wp_attached_file', true);
 		$pathItems = explode('/', $filePath ?? '');
 
 		return in_array(config('wp-nextcloud-integration.nextcloud.private.directory_label'), $pathItems);

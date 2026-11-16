@@ -33,7 +33,7 @@ class AssetChecksMiddleware
 
 		Assert::isInstanceOf($wpAttachment, \WP_Post::class);
 
-		if (false === $this->isAssetPrivate($wpAttachment)) {
+		if (false === $this->isAssetPrivate($wpAttachment->ID)) {
 			return $next($request);
 		}
 
