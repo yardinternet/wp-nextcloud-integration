@@ -6,7 +6,7 @@ namespace Yard\Nextcloud\Traits;
 
 trait Helpers
 {
-	public function isPostWebDavAttachment(int $postId): bool
+	private function isPostWebDavAttachment(int $postId): bool
 	{
 		return get_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_webdav_item_label'), true) === config('wp-nextcloud-integration.attachment.metadata_webdav_item_label');
 	}
@@ -17,6 +17,30 @@ trait Helpers
 		$filePath = get_post_meta($wpAttachment->ID, '_wp_attached_file', true);
 		$pathItems = explode('/', $filePath ?? '');
 
-		return in_array(config('wp-nextcloud-integration.nextcloud.private_directory_label'), $pathItems);
+		return in_array(config('wp-nextcloud-integration.nextcloud.private.directory_label'), $pathItems);
+	}
+
+	private function pathGetFilename(string $path): string
+	{
+		return $this->pathInformation($path, false)['filename'];
+	}
+
+	/**
+	 * @param string $path filepath
+	 *
+	 * @return array<string, string> path information
+	 */
+	private function pathInformation(string $path, bool $returnBaseDir = true): array
+	{
+		$explodedUri = explode('/', untrailingslashit($path));
+		$result = [
+			'filename' => array_pop($explodedUri),
+		];
+
+		if (true === $returnBaseDir) {
+			$result['basedir'] = implode('/', $explodedUri);
+		}
+
+		return $result;
 	}
 }

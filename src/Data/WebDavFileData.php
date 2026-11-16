@@ -14,9 +14,7 @@ class WebDavFileData extends FilesystemItem
 
 	public function getFileName(): string
 	{
-		$explodedPath = explode('/', $this->path);
-
-		return end($explodedPath);
+		return $this->pathGetFilename($this->path);
 	}
 
 	public function getParentDir(): string
