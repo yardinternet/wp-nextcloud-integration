@@ -294,4 +294,41 @@ class WebdavManager
 
 		return false;
 	}
+
+	/**
+	 * @return bool|string returns false on failure, otherwise relative destination path
+	 */
+	public function move(string $fileId, string $destination): bool|string
+	{
+		$path = $this->getAbsoluteAssetPathFromFileId($fileId);
+		$relativeDestination = trailingslashit($destination) . $this->pathGetFilename($path);
+		$destination = trailingslashit($this->client->getAbsoluteUrl($this->getUserPathDav(
+			config('wp-nextcloud-integration.nextcloud.data_directory')
+			. $relativeDestination
+		)));
+
+		// path empty or destination and source are the same
+		if ('' === $path || (untrailingslashit(config('wp-nextcloud-integration.nextcloud.nextcloud_domain')) . $path) === $destination) {
+			return false;
+		}
+
+		try {
+			$response = $this->client->request('MOVE', $path, null, [
+				'Destination' => $destination,
+			]);
+		} catch (\Exception $e) {
+			Log::error($e->getMessage());
+
+			return false;
+		}
+
+		// The file has been moved.
+		if (201 === $response['statusCode']) {
+			return $relativeDestination;
+		}
+
+		Log::error('Error while moving WebDav file: ' . $response['statusCode'] . '. Body: ' . $response['body']);
+
+		return false;
+	}
 }
