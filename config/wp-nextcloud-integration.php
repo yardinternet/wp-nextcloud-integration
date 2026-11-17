@@ -58,7 +58,7 @@ return [
 		'visibility' => [
 			/*
 			 * When a directory has this name all files within that directory are deemed to be private,
-			 * they are only accessible for logged WordPress users.
+			 * they are only accessible for logged in WordPress users, with the defined user roles (user_roles_allowed_to_access_private_attachments).
 			 */
 			'private_directory_label' => 'private',
 
