@@ -20,6 +20,16 @@ trait Helpers
 		return in_array(config('wp-nextcloud-integration.nextcloud.visibility.private_directory_label'), $pathItems);
 	}
 
+	/**
+	 * @param int $wpAttachmentId ID of Wordpress attachment
+	 *
+	 * @return string Nextcloud file ID
+	 */
+	private function getNextcloudFileId(int $wpAttachmentId): string
+	{
+		return get_post_meta($wpAttachmentId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
+	}
+
 	private function pathGetFilename(string $path): string
 	{
 		return $this->pathInformation($path, false)['filename'];
