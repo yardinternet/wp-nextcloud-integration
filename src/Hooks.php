@@ -209,16 +209,18 @@ class Hooks
 		$fileMoved = null;
 		$isPrivate = $this->isAssetPrivate($post['ID']);
 
+		$nextcloudFileId = $this->getNextcloudFileId($post['ID']);
+
 		switch ($attachment[AttachmentFormLabels::SELECT_KEY->value]) {
 			case AttachmentFormLabels::PUBLIC_ASSET_LABEL->value:
 				if (true === $isPrivate) {
-					$fileMoved = $this->webdavManager->move($post['post_name'], config('wp-nextcloud-integration.nextcloud.visibility.public_central_directory'));
+					$fileMoved = $this->webdavManager->move($nextcloudFileId, config('wp-nextcloud-integration.nextcloud.visibility.public_central_directory'));
 				}
 
 				break;
 			case AttachmentFormLabels::PRIVATE_ASSET_LABEL->value:
 				if (false === $isPrivate) {
-					$fileMoved = $this->webdavManager->move($post['post_name'], config('wp-nextcloud-integration.nextcloud.visibility.private_central_directory'));
+					$fileMoved = $this->webdavManager->move($nextcloudFileId, config('wp-nextcloud-integration.nextcloud.visibility.private_central_directory'));
 				}
 
 				break;
@@ -241,7 +243,7 @@ class Hooks
 		$this->attachmentsManager->setAttachedFileMetadata($post['ID'], $nextcloudFilePath);
 
 		// update hash
-		$this->attachmentsManager->setHashMetadata($post['ID'], $this->attachmentsManager->getAttachmentHash($post['post_name'], $nextcloudFilePath, get_the_date('Y-m-d H:i:s', $post['ID'])));
+		$this->attachmentsManager->setHashMetadata($post['ID'], $this->attachmentsManager->getAttachmentHash($nextcloudFileId, $nextcloudFilePath, get_the_date('Y-m-d H:i:s', $post['ID'])));
 
 		return $post;
 	}

@@ -7,10 +7,13 @@ namespace Yard\Nextcloud\Utils;
 use Illuminate\Container\Attributes\Singleton;
 use Webmozart\Assert\Assert;
 use Yard\Nextcloud\Data\WebDavFileData;
+use Yard\Nextcloud\Traits\Helpers;
 
 #[Singleton]
 class AttachmentsManager
 {
+	use Helpers;
+
 	private int $nextcloudBotUserId;
 	private string $nextcloudBotUsername;
 
@@ -233,7 +236,7 @@ class AttachmentsManager
 	 */
 	public function getNonExistingFile(array $fileIds, int $authorId = -1): array
 	{
-		$foundFiles = collect($this->getAttachmentsByFileIds($fileIds, $authorId))->map(fn (\WP_Post $post) => $post->post_name)->toArray();
+		$foundFiles = collect($this->getAttachmentsByFileIds($fileIds, $authorId))->map(fn (\WP_Post $post) => $this->getNextcloudFileId($post->ID))->toArray();
 
 		return array_diff($fileIds, $foundFiles);
 	}
