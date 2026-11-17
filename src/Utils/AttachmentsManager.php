@@ -139,6 +139,16 @@ class AttachmentsManager
 			require_once ABSPATH . 'wp-admin/includes/image.php';
 		}
 
+		$postMeta = get_post_meta($postId, '_wp_attachment_metadata')[0] ?? [];
+
+		// Sometimes the original_image isset by Wordpress, for instance for asset that where uploaded in WP first and then moved to Nextcloud.
+		if (true === isset($postMeta['original_image'])) {
+			// unset original_image the wp_get_missing_image_subsizes wants to request file if this field is set
+			$postMeta['original_image'] = '';
+
+			update_post_meta($postId, '_wp_attachment_metadata', $postMeta);
+		}
+
 		$missingMetaSizes = \wp_get_missing_image_subsizes($postId);
 
 		// if array empty the sizes are already set
