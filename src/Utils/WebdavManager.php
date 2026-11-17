@@ -23,6 +23,9 @@ class WebdavManager
 
 	private Client $client;
 
+	/**
+	 * @var string[] PROP find parameters
+	 */
 	private array $propFindDataParameters;
 
 	public function __construct()
@@ -50,7 +53,7 @@ class WebdavManager
 		return config('wp-nextcloud-integration.nextcloud.user_path') . $path;
 	}
 
-	public function getFileInformation(string $directory): WebDavFileData
+	public function getFileInformation(string $directory): WebDavFileData|null
 	{
 		try {
 			$items = collect($this->client->propFind($directory, $this->propFindDataParameters, 1));
@@ -240,7 +243,7 @@ class WebdavManager
 	 * @param string $fileName name of file
 	 * @param string $contents file contents
 	 *
-	 * @return string|bool returns file path if uploaded successfully
+	 * @return string|bool returns file path if uploaded successfully, or false if not
 	 */
 	public function upload(string $fileName, string $contents): string|bool
 	{

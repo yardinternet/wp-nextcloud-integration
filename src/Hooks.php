@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yard\Nextcloud;
 
 use Illuminate\Support\Facades\App;
+use Webmozart\Assert\Assert;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Enums\AttachmentFormLabels;
@@ -170,10 +171,16 @@ class Hooks
 		return $actions;
 	}
 
+	/**
+	 * @param array<string, array<string, mixed>> $form_fields form fields
+	 * @param \WP_Post|null $post WP post
+	 *
+	 * @return array<string, array<string, mixed>> new $form_fields value
+	 */
 	#[Filter('attachment_fields_to_edit')]
 	public function addPrivateAssetCheckbox(array $form_fields, \WP_Post|null $post): array
 	{
-		if (false === $this->isPostWebDavAttachment($post->ID)) {
+		if (null === $post || false === $this->isPostWebDavAttachment($post->ID)) {
 			return $form_fields;
 		}
 
@@ -202,6 +209,12 @@ class Hooks
 		return $form_fields;
 	}
 
+	/**
+	 * @param array<string, mixed> $post WP post data
+	 * @param array<string, string> $attachment form fields in the attachment
+	 *
+	 * @return array<string, mixed> WP post
+	 */
 	#[Filter('attachment_fields_to_save')]
 	public function checkForChangeToPrivateLabel(array $post, array $attachment): array
 	{
@@ -241,12 +254,13 @@ class Hooks
 		}
 
 		// update file path in metadata
-
 		$nextcloudFilePath = config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . $fileMoved; // $fileMoved starts with /
 		$this->attachmentsManager->setAttachedFileMetadata($post['ID'], $nextcloudFilePath);
 
 		// update hash
-		$this->attachmentsManager->setHashMetadata($post['ID'], $this->attachmentsManager->getAttachmentHash($nextcloudFileId, $nextcloudFilePath, get_the_date('Y-m-d H:i:s', $post['ID'])));
+		$date = get_the_date('Y-m-d H:i:s', $post['ID']);
+		Assert::string($date);
+		$this->attachmentsManager->setHashMetadata($post['ID'], $this->attachmentsManager->getAttachmentHash($nextcloudFileId, $nextcloudFilePath, $date));
 
 		return $post;
 	}

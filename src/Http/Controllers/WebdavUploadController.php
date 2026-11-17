@@ -6,8 +6,10 @@ namespace Yard\Nextcloud\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use Webmozart\Assert\Assert;
 use Yard\Logging\Log;
 use Yard\Nextcloud\Traits\Helpers;
+use Yard\Nextcloud\Utils\AttachmentsManager;
 use Yard\Nextcloud\Utils\WebdavManager;
 
 class WebdavUploadController
@@ -23,7 +25,7 @@ class WebdavUploadController
 	/**
 	 * Uploads existing asset to Nextcloud
 	 *
-	 * @param string $attachmentId WordPress attachment ID
+	 * @param int $attachmentId WordPress attachment ID
 	 */
 	public function upload(int $attachmentId): RedirectResponse|Response
 	{
@@ -51,8 +53,14 @@ class WebdavUploadController
 			return response(__('Something went wrong uploading the file to WebDav', 'wp-nextcloud-integration'), 500);
 		}
 
+		Assert::string($uploadPath);
+
 		// request uploaded file and get Nextcloud information
 		$nextcloudAsset = $this->webdavManager->getFileInformation($uploadPath);
+
+		if (null === $nextcloudAsset) {
+			return response(__('Something went wrong getting information about the file', 'wp-nextcloud-integration'), 500);
+		}
 
 		// Update post
 		$this->attachmentsManager->updateVirtualWebDavAttachment($nextcloudAsset, $attachmentId);
@@ -63,7 +71,7 @@ class WebdavUploadController
 	/**
 	 * Get file paths and data
 	 *
-	 * @param int $postId attachment ID
+	 * @param int $attachmentId attachment ID
 	 *
 	 * @return array<string, mixed>|null list of files linked to attachment
 	 */
@@ -112,6 +120,11 @@ class WebdavUploadController
 		];
 	}
 
+	/**
+	 * @param string[] $files list of file paths
+	 *
+	 * @return bool if delete files is successful
+	 */
 	private function deleteFiles(array $files): bool
 	{
 		foreach ($files as $file) {
