@@ -67,13 +67,17 @@ But, make sure your webserver is allowed to reach your Nextcloud instance.
 
 - [x] Listing remote Nextcloud files in Wordpress media library.
 - [x] Checking for remote changes and automatically synchronize.
-- [x] Disabled all possibility to edit or remove synced files from within Wordpress (Nextcloud is the source of truth).
+- [x] Optionally, disabled all possibility to edit or remove synced files from within Wordpress (Nextcloud is the source
+  of truth).
 - [x] Making files accessible through a facade route.
 - [x] Caching the response of this route, to reduce the load on the Webdav/Nextcloud server.
 - [x] Allow for nested directories in Nextcloud, represent these paths in filenames in WordPress
-- [x] Private assets, only logged in WordPress users are allowed to access these files
-- [x] Upload files to Nextcloud from WordPress
-- [x] Allow deleting files in Nextcloud from WordPress
+- [x] Private assets, only logged in WordPress (with the [configured](./config/wp-nextcloud-integration.php) roles)
+  users are allowed to access these files
+- [x] Optionally, allow uploading files to Nextcloud from WordPress
+- [x] Optionally, allow deleting files in Nextcloud from WordPress
+- [x] Button to move files previously uploaded files (in Wordpress) to Nextcloud.
+- [x] Select box to change visibility (public/private)
 
 ## Upload to Nextcloud from WordPress
 
