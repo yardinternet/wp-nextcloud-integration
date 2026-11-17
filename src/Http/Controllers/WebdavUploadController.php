@@ -88,8 +88,7 @@ class WebdavUploadController
 		$basePath = wp_get_upload_dir()['basedir'] . '/' . $pathInformation['basedir'];
 
 		$files = [
-			$attachmentMeta['original_image'],
-			$pathInformation['filename'],
+			$pathInformation['filename'] ?? '',
 		];
 
 		foreach ($attachmentMeta['sizes'] as $value) {
@@ -115,7 +114,7 @@ class WebdavUploadController
 
 		return [
 			'paths' => $files,
-			'name' => $attachmentMeta['original_image'],
+			'name' => $pathInformation['filename'],
 			'data' => $fileContent, // first entry is the original file
 		];
 	}
