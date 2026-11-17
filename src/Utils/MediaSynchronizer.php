@@ -8,7 +8,7 @@ use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\WebDavFileData;
-use Yard\Nextcloud\Enums\MetaLabels;
+use Yard\Nextcloud\Enums\AttachmentStatuses;
 
 #[Singleton]
 class MediaSynchronizer
@@ -67,12 +67,9 @@ class MediaSynchronizer
 
 			// file got deleted in Nextcloud
 			if (null === $file) {
-				// Set deleted label as post name,
+				// Set deleted label
 				// this to beable to filter between normal deletes and sync deletes in 'delete_attachment' hook.
-				wp_update_post([
-					'ID' => $attachmentPost->ID,
-					'post_name' => MetaLabels::SYNC_DELETE->value,
-				]);
+				$this->attachments->setAttachmentStatus($attachmentPost->ID, AttachmentStatuses::DELETED);
 
 				// Delete invalid Attachment
 				wp_delete_post($attachmentPost->ID, true);
