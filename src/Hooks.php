@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\App;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Enums\AttachmentFormLabels;
+use Yard\Nextcloud\Enums\AttachmentStatuses;
 use Yard\Nextcloud\Enums\MetaLabels;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\AttachmentsManager;
@@ -127,10 +128,12 @@ class Hooks
 	#[Action('delete_attachment')]
 	public function deleteAttachment(int $post_id, \WP_Post $post): void
 	{
+		$status = get_post_meta($post_id, config('wp-nextcloud-integration.attachment.metakey_attachment_status'), true);
+
 		// If not WebDav attachment, do normal delete
 		// If it is a WebDav attachment but 'allow_deleting' is false, do normal delete (it will be re-added on the next sync)
-		// If post_name = SYNC_DELETE it was deleted during sync (checkExistingWebDavAttachments())
-		if (false === $this->isPostWebDavAttachment($post_id) || false === config('wp-nextcloud-integration.nextcloud.allow_deleting') || strtoupper($post->post_name) === MetaLabels::SYNC_DELETE->value) {
+		// If attachment status is DELETED it was deleted during sync (checkExistingWebDavAttachments())
+		if (false === $this->isPostWebDavAttachment($post_id) || false === config('wp-nextcloud-integration.nextcloud.allow_deleting') || $status === AttachmentStatuses::DELETED->value) {
 			return;
 		}
 

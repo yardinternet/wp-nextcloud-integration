@@ -7,6 +7,7 @@ namespace Yard\Nextcloud\Utils;
 use Illuminate\Container\Attributes\Singleton;
 use Webmozart\Assert\Assert;
 use Yard\Nextcloud\Data\WebDavFileData;
+use Yard\Nextcloud\Enums\AttachmentStatuses;
 use Yard\Nextcloud\Traits\Helpers;
 
 #[Singleton]
@@ -96,13 +97,21 @@ class AttachmentsManager
 		// Nextcloud file ID
 		$metaFieldNextcloudFileId = update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
 
+		// Set status of post
+		$metaFieldStatus = $this->setAttachmentStatus($postId, AttachmentStatuses::ACTIVE);
+
 		$sizes = $this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
-		if (false === $metaFieldNextcloudFileId || false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel || false === $sizes) {
+		if (false === $metaFieldStatus || false === $metaFieldNextcloudFileId || false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel || false === $sizes) {
 			return null;
 		}
 
 		return $postId;
+	}
+
+	public function setAttachmentStatus(int $postId, AttachmentStatuses $status): int|bool
+	{
+		return update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_attachment_status'), $status->value);
 	}
 
 	public function setHashMetadata(int $postId, string $hash): int|bool

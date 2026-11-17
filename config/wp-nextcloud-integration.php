@@ -116,6 +116,11 @@ return [
 		 */
 		'metakey_nextcloud_file_id' => '_nextcloud_file_id',
 
+		/**
+		 * Status of attachment
+		 */
+		'metakey_attachment_status' => '_attachment_status',
+
 		'preview' => [
 			/*
 			 * Enable previews
