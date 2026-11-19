@@ -51,6 +51,11 @@ class AssetController
 			return response(null, $asset->statusCode);
 		}
 
+		// check if type is allowed, if not pretend that file has not been found.
+		if (false === collect(get_allowed_mime_types())->contains($asset->getMimeType())) {
+			return response(null, 404);
+		}
+
 		return response($asset->body, $asset->statusCode)->header('Content-Type', $asset->getMimeType());
 	}
 }

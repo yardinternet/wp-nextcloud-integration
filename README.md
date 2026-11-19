@@ -70,6 +70,7 @@ But, make sure your webserver is allowed to reach your Nextcloud instance.
 - [x] Optionally, disabled all possibility to edit or remove synced files from within Wordpress (Nextcloud is the source
   of truth).
 - [x] Making files accessible through a facade route.
+    - It is only allowed to serve mime types that are present in the list returned by `get_allowed_mime_types()`
 - [x] Caching the response of this route, to reduce the load on the Webdav/Nextcloud server.
 - [x] Allow for nested directories in Nextcloud, represent these paths in filenames in WordPress
 - [x] Private assets, only logged in WordPress (with the [configured](./config/wp-nextcloud-integration.php) roles)
