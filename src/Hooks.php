@@ -144,7 +144,7 @@ class Hooks
 		$succes = $this->webdavManager->delete($attachmentNextcloudFileId);
 
 		if (false === $succes) {
-			\wp_trigger_error('deleteAttachment', __('Something went wrong deleting the WebDav file', 'wp-nextcloud-integration'), E_USER_ERROR);
+			throw new \RuntimeException(__('Something went wrong deleting the WebDav file', 'wp-nextcloud-integration'));
 		}
 	}
 
@@ -250,7 +250,7 @@ class Hooks
 		}
 
 		if (false === $fileMoved) {
-			\wp_trigger_error('deleteAttachment', __('Something went wrong moving the WebDav file', 'wp-nextcloud-integration'), E_USER_ERROR);
+			throw new \RuntimeException(__('Something went wrong moving the WebDav file', 'wp-nextcloud-integration'));
 		}
 
 		// update file path in metadata
