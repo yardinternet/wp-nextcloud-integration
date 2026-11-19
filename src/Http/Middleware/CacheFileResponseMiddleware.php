@@ -28,7 +28,8 @@ class CacheFileResponseMiddleware
 	public function handle(Request $request, Closure $next): Response
 	{
 		// skip if caching is off
-		if (config('wp-nextcloud-integration.caching.enabled') === false || $request->query->getBoolean(QueryParameters::CACHE->value) === false) {
+		// getBoolean returns false if param is not set, so 'has' checks first if param is set
+		if (false === config('wp-nextcloud-integration.caching.enabled') || (true === $request->query->has(QueryParameters::CACHE->value) && false === $request->query->getBoolean(QueryParameters::CACHE->value))) {
 			return $next($request);
 		}
 
