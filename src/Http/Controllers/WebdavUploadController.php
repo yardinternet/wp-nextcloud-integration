@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Yard\Nextcloud\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Webmozart\Assert\Assert;
 use Yard\Logging\Log;
+use Yard\Nextcloud\Enums\NonceActionLabels;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\AttachmentsManager;
 use Yard\Nextcloud\Utils\WebdavManager;
@@ -27,9 +29,12 @@ class WebdavUploadController
 	 *
 	 * @param int $attachmentId WordPress attachment ID
 	 */
-	public function upload(int $attachmentId): RedirectResponse|Response
+	public function upload(Request $request, int $attachmentId): RedirectResponse|Response
 	{
-		if (false === current_user_can('upload_files')) {
+		$nonce = $request->query->getString('_wpnonce');
+
+		// If nonce was node made between 0-12 hours ago do not allow request
+		if (false === current_user_can('upload_files') || 1 !== wp_verify_nonce($nonce, NonceActionLabels::UPLOAD_TO_NEXTCLOUD->value)) {
 			return response(null, 403);
 		}
 
