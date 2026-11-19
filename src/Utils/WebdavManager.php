@@ -305,19 +305,29 @@ class WebdavManager
 	{
 		$path = $this->getAbsoluteAssetPathFromFileId($fileId);
 		$relativeDestination = trailingslashit($destination) . $this->pathGetFilename($path);
-		$destination = trailingslashit($this->client->getAbsoluteUrl($this->getUserPathDav(
+		$baseUri = $this->client->getAbsoluteUrl($this->getUserPathDav(
 			config('wp-nextcloud-integration.nextcloud.data_directory')
-			. $relativeDestination
-		)));
+		));
+
+		return $this->webdavMoveRequest($path, $relativeDestination, $baseUri, $destination);
+	}
+
+	/**
+	 * @return bool|string returns false on failure, otherwise relative destination path
+	 */
+	private function webdavMoveRequest(string $path, string $relativeDestination, string $baseUri, string $destination): bool|string
+	{
+		$fullDestinationPath = $baseUri . $relativeDestination;
 
 		// path empty or destination and source are the same
-		if ('' === $path || (untrailingslashit(config('wp-nextcloud-integration.nextcloud.nextcloud_domain')) . $path) === $destination) {
+		if ('' === $path || (untrailingslashit(config('wp-nextcloud-integration.nextcloud.nextcloud_domain')) . $path) === $fullDestinationPath) {
 			return false;
 		}
 
 		try {
 			$response = $this->client->request('MOVE', $path, null, [
-				'Destination' => $destination,
+				'Destination' => $fullDestinationPath,
+				'Overwrite' => 'F', // Do not overwrite files
 			]);
 		} catch (\Exception $e) {
 			Log::error($e->getMessage());
@@ -325,9 +335,23 @@ class WebdavManager
 			return false;
 		}
 
+		// webDav move failed
+		if ([] === $response) {
+			return false;
+		}
+
 		// The file has been moved.
 		if (201 === $response['statusCode']) {
 			return $relativeDestination;
+		}
+
+		// A file with the same name exists in the destination
+		if (412 === $response['statusCode']) {
+			// add timestamp to make sure filename is unique
+			$pathWithNewFileName = trailingslashit($destination) . time() . '_' . $this->pathGetFilename($path);
+
+			// Recursive until the move is successful
+			return $this->webdavMoveRequest($path, $pathWithNewFileName, $baseUri, $destination);
 		}
 
 		Log::error('Error while moving WebDav file: ' . $response['statusCode'] . '. Body: ' . $response['body']);
