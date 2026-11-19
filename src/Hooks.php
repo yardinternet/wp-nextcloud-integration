@@ -11,6 +11,7 @@ use Yard\Hook\Filter;
 use Yard\Nextcloud\Enums\AttachmentFormLabels;
 use Yard\Nextcloud\Enums\AttachmentStatuses;
 use Yard\Nextcloud\Enums\MetaLabels;
+use Yard\Nextcloud\Enums\NonceActionLabels;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Utils\AttachmentsManager;
 use Yard\Nextcloud\Utils\MediaSynchronizer;
@@ -273,7 +274,7 @@ class Hooks
 		}
 
 		$buttonText = __('Upload naar Nextcloud', 'wp-nextcloud-integration');
-		$uploadToNextcloudHref = route('upload_to_nextcloud', $post->ID);
+		$uploadToNextcloudHref = wp_nonce_url(route('upload_to_nextcloud', $post->ID), NonceActionLabels::UPLOAD_TO_NEXTCLOUD->value);
 
 		echo "<div class='misc-pub-section yard-upload-nextcloud'><a class='button-secondary' href='{$uploadToNextcloudHref}'>{$buttonText}</a></div>";
 	}
