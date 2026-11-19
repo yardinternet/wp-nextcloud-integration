@@ -74,7 +74,7 @@ class WebdavUploadController
 		// Update post
 		$this->attachmentsManager->updateVirtualWebDavAttachment($nextcloudAsset, $attachmentId);
 
-		return response()->redirectTo(wp_get_referer() ?: '/wp/wp-admin/upload.php');
+		return response()->redirectTo(wp_get_referer() ?: get_admin_url(null, 'upload.php'));
 	}
 
 	/**
