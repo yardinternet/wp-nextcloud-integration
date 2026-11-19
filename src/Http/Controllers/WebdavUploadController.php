@@ -47,10 +47,14 @@ class WebdavUploadController
 
 		$uploadPath = $this->webdavManager->upload($fileData['name'], $fileData['data']);
 
+		if (false === $uploadPath) {
+			return response(__('Something went wrong uploading the file to WebDav', 'wp-nextcloud-integration'), 500);
+		}
+
 		$areFilesDeleted = $this->deleteFiles($fileData['paths']);
 
-		if (false === $uploadPath || false === $areFilesDeleted) {
-			return response(__('Something went wrong uploading the file to WebDav', 'wp-nextcloud-integration'), 500);
+		if (false === $areFilesDeleted) {
+			return response(__('Something went wrong deleting old local files', 'wp-nextcloud-integration'), 500);
 		}
 
 		Assert::string($uploadPath);
