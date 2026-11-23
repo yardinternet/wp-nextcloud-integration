@@ -33,7 +33,7 @@ class WebdavUploadController
 	{
 		$nonce = $request->query->getString('_wpnonce');
 
-		// If nonce was node made between 0-12 hours ago do not allow request
+		// If Nonce was mode made between 0-12 hours ago do not allow request
 		if (false === current_user_can('upload_files') || 1 !== wp_verify_nonce($nonce, NonceActionLabels::UPLOAD_TO_NEXTCLOUD->value)) {
 			return response(null, 403);
 		}
