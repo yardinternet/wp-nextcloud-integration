@@ -100,7 +100,9 @@ class WebdavUploadController
 			$pathInformation['filename'] ?? '',
 		];
 
-		foreach ($attachmentMeta['sizes'] as $value) {
+		$sizes = $attachmentMeta['sizes'] ?? [];
+
+		foreach ($sizes as $value) {
 			$files[] = $value['file'];
 		}
 
