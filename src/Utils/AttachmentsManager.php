@@ -120,7 +120,7 @@ class AttachmentsManager
 
 	public function setVisibility(int $postId, FileVisibility $visibility): int|bool
 	{
-		return update_post_meta($postId, config('wp-nextcloud-integration.attachment.visibility_meta_key_name'), $visibility);
+		return update_post_meta($postId, config('wp-nextcloud-integration.attachment.visibility_meta_key_name'), $visibility->value);
 	}
 
 	public function setHashMetadata(int $postId, string $hash): int|bool

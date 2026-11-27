@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud\Traits;
 
+use Yard\Nextcloud\Enums\FileVisibility;
+
 trait Helpers
 {
 	private function isPostWebDavAttachment(int $postId): bool
@@ -14,10 +16,15 @@ trait Helpers
 	// checks if asset is in private dir
 	private function isAssetPrivate(int $postId): bool
 	{
-		$filePath = get_post_meta($postId, '_wp_attached_file', true);
-		$pathItems = explode('/', $filePath ?? '');
+		$visibilityString = get_post_meta($postId, config('wp-nextcloud-integration.attachment.visibility_meta_key_name'), true);
 
-		return in_array(config('wp-nextcloud-integration.nextcloud.visibility.private_directory_label'), $pathItems);
+		$visibility = FileVisibility::tryFrom($visibilityString);
+
+		if (FileVisibility::UNDEFINED === $visibility || null === $visibility) {
+			$visibility = config('wp-nextcloud-integration.nextcloud.visibility.default_visibility');
+		}
+
+		return FileVisibility::PRIVATE === $visibility;
 	}
 
 	/**

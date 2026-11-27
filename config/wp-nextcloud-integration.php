@@ -81,6 +81,11 @@ return [
 			 * Make sure this directory exists in Nextcloud
 			 */
 			'public_central_directory' => '/public',
+
+			/**
+			 * Default visibility, if not defined otherwise
+			 */
+			'default_visibility' => FileVisibility::PUBLIC,
 		],
 
 		'upload' => [
