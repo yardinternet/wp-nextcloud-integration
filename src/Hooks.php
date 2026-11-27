@@ -10,9 +10,9 @@ use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Enums\AttachmentFormLabels;
 use Yard\Nextcloud\Enums\AttachmentStatuses;
-use Yard\Nextcloud\Enums\MetaLabels;
 use Yard\Nextcloud\Enums\NonceActionLabels;
 use Yard\Nextcloud\Traits\Helpers;
+use Yard\Nextcloud\Traits\UploadAttachment;
 use Yard\Nextcloud\Utils\AttachmentsManager;
 use Yard\Nextcloud\Utils\MediaSynchronizer;
 use Yard\Nextcloud\Utils\WebdavManager;
@@ -20,6 +20,7 @@ use Yard\Nextcloud\Utils\WebdavManager;
 class Hooks
 {
 	use Helpers;
+	use UploadAttachment;
 
 	private MediaSynchronizer $mediaSynchronizer;
 	private WebdavManager $webdavManager;
@@ -38,38 +39,22 @@ class Hooks
 	/**
 	 * Intercept upload
 	 *
-	 * @param array<string, mixed> $file
+	 * @param array<string, string> $upload upload data
 	 *
-	 * @return array<string, mixed> $file
+	 * @return array<string, string>
 	 */
-	#[Filter('wp_handle_upload_prefilter')]
-	public function interceptUpload(array $file): array
+	#[Filter('wp_handle_upload')]
+	public function interceptUpload(array $upload, string $context): array
 	{
-		if (config('wp-nextcloud-integration.nextcloud.upload.enabled') === false) {
-			return $file;
+		if (config('wp-nextcloud-integration.nextcloud.upload.enabled') === false || 'upload' !== $context) {
+			return $upload;
 		}
 
-		$fileData = file_get_contents($file['tmp_name']);
+		// Global is needed to signal to add_attachment that the file that is being processed was uploaded by the user
+		// If nextcloud.upload is true, it should therefore be uploaded
+		$GLOBALS['wp_nextcloud_integration']['last_uploaded_file_by_user_guid'] = $upload['url'];
 
-		if (false === $fileData) {
-			$file['error'] = __('WebDav upload: something went wrong retrieving the uploaded file', 'wp-nextcloud-integration');
-
-			return $file;
-		}
-
-		// store file
-		$result = $this->webdavManager->upload($file['name'], $fileData);
-
-		if (false === $result) {
-			$file['error'] = __('WebDav upload of file failed', 'wp-nextcloud-integration');
-		}
-
-		// set manual upload label (tmp)
-		$explodedName = explode('.', $file['name']);
-		$extension = array_pop($explodedName);
-		$file['name'] = MetaLabels::MANUAL_UPLOAD->value . '.' . $extension;
-
-		return $file;
+		return $upload;
 	}
 
 	#[Action('add_attachment')]
@@ -81,14 +66,12 @@ class Hooks
 
 		$attachment = get_post($post_id);
 
-		if (null === $attachment || $attachment->post_title !== MetaLabels::MANUAL_UPLOAD->value) {
+		if (null === $attachment || $attachment->guid !== $GLOBALS['wp_nextcloud_integration']['last_uploaded_file_by_user_guid']) {
 			return;
 		}
 
-		// Delete attachment created by WordPress,
-		// when sync between Nextcloud and WordPress runs the attachment
-		// for this uploaded file will be created.
-		wp_delete_attachment($post_id);
+		// Upload Attachment to Nextcloud
+		$this->uploadAttachment($post_id, false);
 	}
 
 	/**
