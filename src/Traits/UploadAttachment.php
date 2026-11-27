@@ -27,7 +27,7 @@ trait UploadAttachment
 			return false;
 		}
 
-		$fileData = $this->getFiles($attachmentId);
+		$fileData = $this->getFileData($attachmentId);
 
 		if (null === $fileData) {
 			return false;
@@ -67,7 +67,7 @@ trait UploadAttachment
 	 *
 	 * @return array<string, mixed>|null list of files linked to attachment
 	 */
-	private function getFiles(int $attachmentId): array|null
+	private function getFileData(int $attachmentId): array|null
 	{
 		$attachmentMeta = get_post_meta($attachmentId, '_wp_attachment_metadata', true);
 		$filePath = get_post_meta($attachmentId, '_wp_attached_file', true);
