@@ -11,4 +11,5 @@ class NextcloudDataKeys
 	public static string $FILE_COUNT = '{http://nextcloud.org/ns}contained-file-count';
 	public static string $CHECKSUM = '{http://nextcloud.org/ns}checksum';
 	public static string $DISPLAYNAME = '{http://owncloud.org/ns}owner-display-name';
+	public static string $SYSTEMTAGS = '{http://nextcloud.org/ns}system-tags';
 }
