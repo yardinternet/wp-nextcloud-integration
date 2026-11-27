@@ -55,9 +55,9 @@ class AttachmentsManager
 	 *
 	 * @return int|null Attachment ID or null if failed to make an attechment
 	 */
-	public function updateVirtualWebDavAttachment(WebDavFileData $file, int $postId): int|null
+	public function updateVirtualWebDavAttachment(WebDavFileData $file, int $postId, bool $keepPostTitle = true): int|null
 	{
-		return $this->createOrUpdateVirtualWebDavAttachment($file, wp_update_post(...), $postId, true);
+		return $this->createOrUpdateVirtualWebDavAttachment($file, wp_update_post(...), $postId, $keepPostTitle);
 	}
 
 	/**

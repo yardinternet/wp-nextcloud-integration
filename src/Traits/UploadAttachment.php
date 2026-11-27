@@ -19,7 +19,7 @@ trait UploadAttachment
 	) {
 	}
 
-	private function uploadAttachment(int $attachmentId): bool
+	private function uploadAttachment(int $attachmentId, bool $keepPostTitle = true): bool
 	{
 		$attachment = get_post($attachmentId);
 
@@ -55,7 +55,7 @@ trait UploadAttachment
 		}
 
 		// Update post
-		$this->attachmentsManager->updateVirtualWebDavAttachment($nextcloudAsset, $attachmentId);
+		$this->attachmentsManager->updateVirtualWebDavAttachment($nextcloudAsset, $attachmentId, $keepPostTitle);
 
 		return true;
 	}
