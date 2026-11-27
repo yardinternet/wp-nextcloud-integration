@@ -14,6 +14,7 @@ use Yard\Nextcloud\Constants\WebDavDataKeys;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\FileData;
 use Yard\Nextcloud\Data\WebDavFileData;
+use Yard\Nextcloud\Enums\FileVisibility;
 use Yard\Nextcloud\Traits\Helpers;
 
 #[Singleton]
@@ -45,6 +46,7 @@ class WebdavManager
 			NextcloudDataKeys::$DISPLAYNAME,
 			NextcloudDataKeys::$OWNER_ID,
 			NextcloudDataKeys::$FILE_COUNT,
+			NextcloudDataKeys::$SYSTEMTAGS,
 		];
 	}
 
@@ -152,11 +154,16 @@ class WebdavManager
 	 */
 	private function sanitizeItem(array $item): array
 	{
+		$tags = collect($item[NextcloudDataKeys::$SYSTEMTAGS])->map(fn ($tag) => $tag['value']);
+		$visibility = $this->getVisibilityFromTagList($tags);
+
 		$newItem = [
 			'owner' => [
 				'id' => $item[NextcloudDataKeys::$OWNER_ID],
 				'displayName' => $item[NextcloudDataKeys::$DISPLAYNAME],
 			],
+			'tags' => collect($item[NextcloudDataKeys::$SYSTEMTAGS])->map(fn ($tag) => $tag['value']),
+			'visibility' => $visibility,
 		];
 
 		// unset old values
@@ -165,6 +172,22 @@ class WebdavManager
 
 		// merge remaining values with array
 		return array_merge($newItem, $item);
+	}
+
+	/**
+	 * @param Collection<string> $tags
+	 *
+	 * @return FileVisibility visibility label
+	 */
+	private function getVisibilityFromTagList(Collection $tags): FileVisibility
+	{
+		$visibilityLabel = $tags->first(fn ($tag) => ! ! FileVisibility::tryFrom($tag));
+
+		if (null === $visibilityLabel) {
+			return FileVisibility::UNDEFINED;
+		}
+
+		return FileVisibility::tryFrom($visibilityLabel) ?? FileVisibility::UNDEFINED;
 	}
 
 	/**

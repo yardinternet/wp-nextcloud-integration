@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Yard\Nextcloud\Enums\FileVisibility;
+
 return [
 	/*
 	 * API base URL
@@ -154,6 +156,11 @@ return [
 		 * Name of meta key that stores Hash value of synced files
 		 */
 		'hash_meta_key_name' => '_webdav_attachment_hash',
+
+		/*
+		* Name of meta key that stores visibility value (see enum)
+		*/
+		'visibility_meta_key_name' => '_webdav_file_visibility',
 	],
 	'caching' => [
 		/*
