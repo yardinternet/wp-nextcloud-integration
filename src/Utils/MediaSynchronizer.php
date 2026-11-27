@@ -29,13 +29,13 @@ class MediaSynchronizer
 		}
 
 		$this->checkExistingWebDavAttachments($files);
-		$this->uploadWebDavMedia($files);
+		$this->makeAttachmentsForWebDavMedia($files);
 	}
 
 	/**
 	 * @param Collection<int, WebDavFileData> $files list of WebDav files
 	 */
-	private function uploadWebDavMedia(Collection $files): void
+	private function makeAttachmentsForWebDavMedia(Collection $files): void
 	{
 		// check which files exist
 		$nonExistingFileIds = collect($this->attachments->getNonExistingFile($files->map(fn (WebDavFileData $file) => $file->id)->toArray()));
