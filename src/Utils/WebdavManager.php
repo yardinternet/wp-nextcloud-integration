@@ -8,6 +8,7 @@ use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
 use Sabre\DAV\Client;
 use Spatie\ArrayToXml\ArrayToXml;
+use Webmozart\Assert\Assert;
 use Yard\Logging\Log;
 use Yard\Nextcloud\Constants\NextcloudDataKeys;
 use Yard\Nextcloud\Constants\WebDavDataKeys;
@@ -155,7 +156,13 @@ class WebdavManager
 	 */
 	private function sanitizeItem(array $item): array
 	{
-		$tags = collect($item[NextcloudDataKeys::$SYSTEMTAGS])->map(fn ($tag) => $tag['value']);
+		/** @var Collection<int, array<string, string|array<string, string>>> $systemTagsArr */
+		$systemTagsArr = $item[NextcloudDataKeys::$SYSTEMTAGS];
+		$systemTags = collect($systemTagsArr);
+
+		/** @var Collection<int, string> $tags */
+		$tags = $systemTags->map(fn ($tag) => $tag['value']);
+
 		$visibility = $this->getVisibilityFromTagList($tags);
 
 		$newItem = [
@@ -163,7 +170,7 @@ class WebdavManager
 				'id' => $item[NextcloudDataKeys::$OWNER_ID],
 				'displayName' => $item[NextcloudDataKeys::$DISPLAYNAME],
 			],
-			'tags' => collect($item[NextcloudDataKeys::$SYSTEMTAGS])->map(fn ($tag) => Tag::from(['id' => $tag['attributes']['{http://owncloud.org/ns}id'], 'value' => $tag['value']])),
+			'tags' => $systemTags->map(fn ($tag) => Tag::from(['id' => $tag['attributes']['{http://owncloud.org/ns}id'] ?? '', 'value' => $tag['value']])),
 			'visibility' => $visibility,
 		];
 
@@ -176,7 +183,7 @@ class WebdavManager
 	}
 
 	/**
-	 * @param Collection<string> $tags
+	 * @param Collection<int, string> $tags
 	 *
 	 * @return FileVisibility visibility label
 	 */
@@ -332,6 +339,12 @@ class WebdavManager
 
 		$currentTagsFiles = $this->getTagsByFileId($fileId);
 
+		if (null === $currentTagsFiles) {
+			Log::error('Failed to retrieve tags for this file');
+
+			return false;
+		}
+
 		if ($currentTagsFiles->map(fn (Tag $tag) => $tag->value)->contains($visibility->value)) {
 			Log::error('Visibility is already set to: ' . $visibility->value . '. Can not change visibility value to same value.');
 
@@ -455,12 +468,16 @@ class WebdavManager
 	{
 		// Create it
 		try {
-			$response = $this->client->request('POST', 'systemtags/', json_encode([
+			$content = json_encode([
 				'name' => $name,
 				'userVisible' => true,
 				'userAssignable' => true,
 				'canAssign' => true,
-			]), ['Content-Type' => 'application/json']);
+			]);
+
+			Assert::string($content);
+
+			$response = $this->client->request('POST', 'systemtags/', $content, ['Content-Type' => 'application/json']);
 		} catch (\Exception $e) {
 			Log::error($e->getMessage());
 
@@ -479,6 +496,11 @@ class WebdavManager
 		return (int) basename($location);
 	}
 
+	/**
+	 * @param int $fileId Nextcloud fileId
+	 *
+	 * @return Collection<int, Tag>|null
+	 */
 	private function getTagsByFileId(int $fileId): Collection|null
 	{
 		$path = $this->getAbsoluteAssetPathFromFileId($fileId);
@@ -492,8 +514,8 @@ class WebdavManager
 	}
 
 	/**
-	 * @param string $fileId file ID
-	 * @param Collection<string> $tags list of tags to delete
+	 * @param int $fileId file ID
+	 * @param Collection<int, Tag> $tags list of tags to delete
 	 *
 	 * @return bool indicates if delete was successful
 	 */
