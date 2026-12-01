@@ -103,25 +103,8 @@ Nextcloud.
 ## Private assets
 
 It's possible to only make assets, synced from Nextcloud, available for logged in (WordPress) users.
-One can mark a directory as private by using the [defined label](./config/wp-nextcloud-integration.php) (e.g. `private`)
-as the directory name.
-
-```text 
-wordpress/
-├─ file.png/
-├─ private/
-│  ├─ file.pdf
-│  ├─ file2.pdf
-│  ├─ file3.pdf
-├─ documents/
-│  ├─ file.pdf
-│  ├─ file2.pdf
-├─ file2.png
-├─ file3.jpg
-├─ file4.pdf
-```
-
-All the files in the `private/` directory are only accessible by logged in users.
+One can mark a directory as private using [tags](./src/Enums/FileVisibility.php) in Nextcloud, or the interface in
+WordPress.
 
 ## About us
 
