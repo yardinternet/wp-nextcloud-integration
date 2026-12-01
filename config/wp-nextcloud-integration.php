@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Yard\Nextcloud\Enums\FileVisibility;
+
 return [
 	/*
 	 * API base URL
@@ -56,29 +58,10 @@ return [
 		'data_directory' => env('WEBDAV_DATA_DIR', 'wordpress'),
 
 		'visibility' => [
-			/*
-			 * When a directory has this name all files within that directory are deemed to be private,
-			 * they are only accessible for logged in WordPress users, with the defined user roles (user_roles_allowed_to_access_private_attachments).
+			/**
+			 * Default visibility, if not defined otherwise
 			 */
-			'private_directory_label' => 'private',
-
-			/*
-			 * Central private directory (make sure, name is the same as 'directory_label')
-			 * When changing file visibility within WordPress the file will be moved to this folder.
-			 * If marked as 'private'
-			 *
-			 * Make sure this directory exists in Nextcloud
-			 */
-			'private_central_directory' => '/private',
-
-			/*
-			 * Central private directory (make sure, name is the same as 'directory_label')
-			 * When changing file visibility within WordPress the file will be moved to this folder.
-			 * If marked as 'private'
-			 *
-			 * Make sure this directory exists in Nextcloud
-			 */
-			'public_central_directory' => '/public',
+			'default_visibility' => FileVisibility::PUBLIC,
 		],
 
 		'upload' => [
@@ -154,6 +137,11 @@ return [
 		 * Name of meta key that stores Hash value of synced files
 		 */
 		'hash_meta_key_name' => '_webdav_attachment_hash',
+
+		/*
+		* Name of meta key that stores visibility value (see enum)
+		*/
+		'visibility_meta_key_name' => '_webdav_file_visibility',
 	],
 	'caching' => [
 		/*

@@ -8,12 +8,15 @@ use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
 use Sabre\DAV\Client;
 use Spatie\ArrayToXml\ArrayToXml;
+use Webmozart\Assert\Assert;
 use Yard\Logging\Log;
 use Yard\Nextcloud\Constants\NextcloudDataKeys;
 use Yard\Nextcloud\Constants\WebDavDataKeys;
 use Yard\Nextcloud\Data\Directory;
 use Yard\Nextcloud\Data\FileData;
+use Yard\Nextcloud\Data\Tag;
 use Yard\Nextcloud\Data\WebDavFileData;
+use Yard\Nextcloud\Enums\FileVisibility;
 use Yard\Nextcloud\Traits\Helpers;
 
 #[Singleton]
@@ -45,6 +48,7 @@ class WebdavManager
 			NextcloudDataKeys::$DISPLAYNAME,
 			NextcloudDataKeys::$OWNER_ID,
 			NextcloudDataKeys::$FILE_COUNT,
+			NextcloudDataKeys::$SYSTEMTAGS,
 		];
 	}
 
@@ -152,11 +156,22 @@ class WebdavManager
 	 */
 	private function sanitizeItem(array $item): array
 	{
+		/** @var Collection<int, array<string, string|array<string, string>>> $systemTagsArr */
+		$systemTagsArr = $item[NextcloudDataKeys::$SYSTEMTAGS];
+		$systemTags = collect($systemTagsArr);
+
+		/** @var Collection<int, string> $tags */
+		$tags = $systemTags->map(fn ($tag) => $tag['value']);
+
+		$visibility = $this->getVisibilityFromTagList($tags);
+
 		$newItem = [
 			'owner' => [
 				'id' => $item[NextcloudDataKeys::$OWNER_ID],
 				'displayName' => $item[NextcloudDataKeys::$DISPLAYNAME],
 			],
+			'tags' => $systemTags->map(fn ($tag) => Tag::from(['id' => $tag['attributes']['{http://owncloud.org/ns}id'] ?? '', 'value' => $tag['value']])),
+			'visibility' => $visibility,
 		];
 
 		// unset old values
@@ -168,11 +183,27 @@ class WebdavManager
 	}
 
 	/**
-	 * @param string $fileId Nextcloud fileId
+	 * @param Collection<int, string> $tags
+	 *
+	 * @return FileVisibility visibility label
+	 */
+	private function getVisibilityFromTagList(Collection $tags): FileVisibility
+	{
+		$visibilityLabel = $tags->first(fn ($tag) => ! ! FileVisibility::tryFrom($tag));
+
+		if (null === $visibilityLabel) {
+			return FileVisibility::UNDEFINED;
+		}
+
+		return FileVisibility::tryFrom($visibilityLabel) ?? FileVisibility::UNDEFINED;
+	}
+
+	/**
+	 * @param int $fileId Nextcloud fileId
 	 *
 	 * @return string absolute path to file or empty string if not found
 	 */
-	public function getAbsoluteAssetPathFromFileId(string $fileId): string
+	public function getAbsoluteAssetPathFromFileId(int $fileId): string
 	{
 		// search query
 		$body = [
@@ -230,7 +261,7 @@ class WebdavManager
 	/**
 	 * Use a Nextcloud core API to get previews
 	 */
-	public function getPreview(string $fileId, int $height, int $width): FileData
+	public function getPreview(int $fileId, int $height, int $width): FileData
 	{
 		$previewEndpoint = trailingslashit(config('wp-nextcloud-integration.nextcloud.nextcloud_domain')) . config('wp-nextcloud-integration.nextcloud.nextcloud_preview_endpoint');
 
@@ -272,7 +303,7 @@ class WebdavManager
 		return false;
 	}
 
-	public function delete(string $fileId): bool
+	public function delete(int $fileId): bool
 	{
 		$path = $this->getAbsoluteAssetPathFromFileId($fileId);
 
@@ -298,64 +329,212 @@ class WebdavManager
 		return false;
 	}
 
-	/**
-	 * @return bool|string returns false on failure, otherwise relative destination path
-	 */
-	public function move(string $fileId, string $destination): bool|string
+	public function changeFileVisibility(int $fileId, FileVisibility $visibility, bool $recursiveCall = false): bool
 	{
-		$path = $this->getAbsoluteAssetPathFromFileId($fileId);
-		$relativeDestination = trailingslashit($destination) . $this->pathGetFilename($path);
-		$baseUri = $this->client->getAbsoluteUrl($this->getUserPathDav(
-			config('wp-nextcloud-integration.nextcloud.data_directory')
-		));
+		if (FileVisibility::UNDEFINED === $visibility) {
+			Log::error('Its not allowed to change the file visibility to UNDEFINED');
 
-		return $this->webdavMoveRequest($path, $relativeDestination, $baseUri, $destination);
-	}
+			return false;
+		}
 
-	/**
-	 * @return bool|string returns false on failure, otherwise relative destination path
-	 */
-	private function webdavMoveRequest(string $path, string $relativeDestination, string $baseUri, string $destination): bool|string
-	{
-		$fullDestinationPath = $baseUri . $relativeDestination;
+		$currentTagsFiles = $this->getTagsByFileId($fileId);
 
-		// path empty or destination and source are the same
-		if ('' === $path || (untrailingslashit(config('wp-nextcloud-integration.nextcloud.nextcloud_domain')) . $path) === $fullDestinationPath) {
+		if (null === $currentTagsFiles) {
+			Log::error('Failed to retrieve tags for this file');
+
+			return false;
+		}
+
+		if ($currentTagsFiles->map(fn (Tag $tag) => $tag->value)->contains($visibility->value)) {
+			Log::error('Visibility is already set to: ' . $visibility->value . '. Can not change visibility value to same value.');
+
+			return false;
+		}
+
+		$transientName = "webdav_tagId_{$visibility->value}";
+		$tagId = get_transient($transientName);
+
+		if (false === is_numeric($tagId) || 0 > $tagId) {
+			$tagId = $this->getOrCreateTag($visibility->value);
+
+			if (0 > $tagId) {
+				Log::error('Error creating or retrieving tag');
+
+				return false;
+			}
+
+			set_transient($transientName, $tagId, (HOUR_IN_SECONDS / 2));
+		}
+
+		$tagId = $this->getOrCreateTag($visibility->value);
+
+		if (0 > $tagId) {
 			return false;
 		}
 
 		try {
-			$response = $this->client->request('MOVE', $path, null, [
-				'Destination' => $fullDestinationPath,
-				'Overwrite' => 'F', // Do not overwrite files
-			]);
+			$response = $this->client->request('PUT', "systemtags-relations/files/{$fileId}/{$tagId}");
 		} catch (\Exception $e) {
 			Log::error($e->getMessage());
 
 			return false;
 		}
 
-		// webDav move failed
-		if ([] === $response) {
+		// Tag may not exist, tran
+		if (412 === $response['statusCode']) {
+			if (true === $recursiveCall) {
+				Log::error('Error, something went wrong adding the tag to the file: ' . $response['statusCode'] . '. Body: ' . $response['body']);
+
+				return false;
+			}
+
+			Log::info('Webdav assigned tag does not exist, this maybe a caching issue. Retrying... ' . $response['statusCode'] . '. Body: ' . $response['body']);
+
+			// delete stale cache
+			delete_transient($transientName);
+
+			// retry
+			return $this->changeFileVisibility($fileId, $visibility, true);
+		}
+
+		// if 201 successful
+		if (201 === $response['statusCode']) {
+			// delete old visibility tags
+			$visibilityTagNames = collect(FileVisibility::cases())->map(fn (FileVisibility $visibility) => $visibility->value);
+
+			$isDeleteSuccessful = $this->deleteTagsFromFile(
+				$fileId,
+				$currentTagsFiles
+					->filter(fn (Tag $tag) => $visibilityTagNames->contains($tag->value))
+			);
+
+			if (true === $isDeleteSuccessful) {
+				return true;
+			}
+
+			Log::error('Error while deleting old visibility tags');
+
 			return false;
 		}
 
-		// The file has been moved.
-		if (201 === $response['statusCode']) {
-			return $relativeDestination;
-		}
-
-		// A file with the same name exists in the destination
-		if (412 === $response['statusCode']) {
-			// add timestamp to make sure filename is unique
-			$pathWithNewFileName = trailingslashit($destination) . time() . '_' . $this->pathGetFilename($path);
-
-			// Recursive until the move is successful
-			return $this->webdavMoveRequest($path, $pathWithNewFileName, $baseUri, $destination);
-		}
-
-		Log::error('Error while moving WebDav file: ' . $response['statusCode'] . '. Body: ' . $response['body']);
+		Log::error('Error while adding tag to WebDav file: ' . $response['statusCode'] . '. Body: ' . $response['body']);
 
 		return false;
+	}
+
+	public function getOrCreateTag(string $name): int
+	{
+		// Get all tags
+		$tagId = $this->getTagIdByName($name);
+
+		if (0 > $tagId) {
+			$tagId = $this->createTag($name);
+		}
+
+		if (0 > $tagId) {
+			return -1;
+		}
+
+		return $tagId;
+	}
+
+	/**
+	 * @param string $name name of tag
+	 *
+	 * @return int tagId, if -1 there was no tag found
+	 */
+	private function getTagIdByName(string $name): int
+	{
+		try {
+			$tags = collect($this->client->propFind('systemtags/', [
+				'{http://owncloud.org/ns}id',
+				'{http://owncloud.org/ns}display-name',
+			], 1));
+		} catch (\Exception $e) {
+			Log::error($e->getMessage());
+
+			return -1;
+		}
+
+		return (int) ($tags->first(fn (array $tag) => ($tag['{http://owncloud.org/ns}display-name'] ?? null) === $name)['{http://owncloud.org/ns}id'] ?? -1);
+	}
+
+	/**
+	 * @param string $name name of tag
+	 *
+	 * @return int tagId, if -1 the creation failed
+	 */
+	private function createTag(string $name): int
+	{
+		// Create it
+		try {
+			$content = json_encode([
+				'name' => $name,
+				'userVisible' => true,
+				'userAssignable' => true,
+				'canAssign' => true,
+			]);
+
+			Assert::string($content);
+
+			$response = $this->client->request('POST', 'systemtags/', $content, ['Content-Type' => 'application/json']);
+		} catch (\Exception $e) {
+			Log::error($e->getMessage());
+
+			return -1;
+		}
+
+		if (201 !== $response['statusCode']) {
+			Log::error('Webdav failed to create tag: ' . $response['statusCode'] . '. Body: ' . $response['body']);
+
+			return -1;
+		}
+
+		// get location path
+		$location = $response['headers']['content-location'][0];
+
+		return (int) basename($location);
+	}
+
+	/**
+	 * @param int $fileId Nextcloud fileId
+	 *
+	 * @return Collection<int, Tag>|null
+	 */
+	private function getTagsByFileId(int $fileId): Collection|null
+	{
+		$path = $this->getAbsoluteAssetPathFromFileId($fileId);
+		$fileInformation = $this->getFileInformation($path);
+
+		if (null === $fileInformation) {
+			return null;
+		}
+
+		return $fileInformation->tags;
+	}
+
+	/**
+	 * @param int $fileId file ID
+	 * @param Collection<int, Tag> $tags list of tags to delete
+	 *
+	 * @return bool indicates if delete was successful
+	 */
+	private function deleteTagsFromFile(int $fileId, Collection $tags): bool
+	{
+		return $tags->every(function (Tag $tag) use ($fileId) {
+			try {
+				$response = $this->client->request('DELETE', "systemtags-relations/files/{$fileId}/{$tag->id}");
+			} catch (\Exception $e) {
+				Log::error($e->getMessage());
+
+				return false;
+			}
+
+			if (204 === $response['statusCode']) {
+				return true;
+			}
+
+			return false;
+		});
 	}
 }

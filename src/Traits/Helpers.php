@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yard\Nextcloud\Traits;
 
+use Yard\Nextcloud\Enums\FileVisibility;
+
 trait Helpers
 {
 	private function isPostWebDavAttachment(int $postId): bool
@@ -14,20 +16,30 @@ trait Helpers
 	// checks if asset is in private dir
 	private function isAssetPrivate(int $postId): bool
 	{
-		$filePath = get_post_meta($postId, '_wp_attached_file', true);
-		$pathItems = explode('/', $filePath ?? '');
+		$visibility = $this->getFileVisibility($postId);
 
-		return in_array(config('wp-nextcloud-integration.nextcloud.visibility.private_directory_label'), $pathItems);
+		if (FileVisibility::UNDEFINED === $visibility || null === $visibility) {
+			$visibility = config('wp-nextcloud-integration.nextcloud.visibility.default_visibility');
+		}
+
+		return FileVisibility::PRIVATE === $visibility;
+	}
+
+	private function getFileVisibility(int $postId): FileVisibility|null
+	{
+		$visibilityString = get_post_meta($postId, config('wp-nextcloud-integration.attachment.visibility_meta_key_name'), true);
+
+		return FileVisibility::tryFrom($visibilityString);
 	}
 
 	/**
 	 * @param int $wpAttachmentId ID of Wordpress attachment
 	 *
-	 * @return string Nextcloud file ID
+	 * @return int Nextcloud file ID
 	 */
-	private function getNextcloudFileId(int $wpAttachmentId): string
+	private function getNextcloudFileId(int $wpAttachmentId): int
 	{
-		return get_post_meta($wpAttachmentId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
+		return (int) get_post_meta($wpAttachmentId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
 	}
 
 	private function pathGetFilename(string $path): string

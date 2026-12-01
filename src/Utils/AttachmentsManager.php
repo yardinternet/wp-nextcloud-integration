@@ -8,6 +8,7 @@ use Illuminate\Container\Attributes\Singleton;
 use Webmozart\Assert\Assert;
 use Yard\Nextcloud\Data\WebDavFileData;
 use Yard\Nextcloud\Enums\AttachmentStatuses;
+use Yard\Nextcloud\Enums\FileVisibility;
 use Yard\Nextcloud\Traits\Helpers;
 
 #[Singleton]
@@ -92,7 +93,7 @@ class AttachmentsManager
 		$metaFieldFileName = $this->setAttachedFileMetadata($postId, $nextcloudFilePath);
 
 		// Add hash to early determine if data has changed
-		$metaFieldHashCreateResult = $this->setHashMetadata($postId, $this->getAttachmentHash($file->id, $nextcloudFilePath, get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s'))));
+		$metaFieldHashCreateResult = $this->setHashMetadata($postId, $this->getAttachmentHash($file->id, $nextcloudFilePath, get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s')), $file->visibility->value));
 
 		// Nextcloud file ID
 		$metaFieldNextcloudFileId = update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
@@ -100,9 +101,12 @@ class AttachmentsManager
 		// Set status of post
 		$metaFieldStatus = $this->setAttachmentStatus($postId, AttachmentStatuses::ACTIVE);
 
+		// Set visibility
+		$visibility = $this->setVisibility($postId, $file->visibility);
+
 		$sizes = $this->setVirtualWebDavAttachmentPreviewMeta($file, $postId);
 
-		if (false === $metaFieldStatus || false === $metaFieldNextcloudFileId || false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel || false === $sizes) {
+		if (false === $visibility || false === $metaFieldStatus || false === $metaFieldNextcloudFileId || false === $metaFieldFileName || false === $metaFieldHashCreateResult || false === $metaFieldWebDavLabel || false === $sizes) {
 			return null;
 		}
 
@@ -112,6 +116,11 @@ class AttachmentsManager
 	public function setAttachmentStatus(int $postId, AttachmentStatuses $status): int|bool
 	{
 		return update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_attachment_status'), $status->value);
+	}
+
+	public function setVisibility(int $postId, FileVisibility $visibility): int|bool
+	{
+		return update_post_meta($postId, config('wp-nextcloud-integration.attachment.visibility_meta_key_name'), $visibility->value);
 	}
 
 	public function setHashMetadata(int $postId, string $hash): int|bool
@@ -193,18 +202,19 @@ class AttachmentsManager
 	}
 
 	/**
-	 * @param string $nextcloudFileId ID of file in Nextcloud
+	 * @param int $nextcloudFileId ID of file in Nextcloud
 	 * @param string $nextcloudFilePath path in Nextcloud, must be in same, format, as _wp_attached_file value
 	 * @param string $lastModifiedDate make sure this date is in the same format as 'post_date' in the WP post
 	 *
 	 * @return string the hash
 	 */
-	public function getAttachmentHash(string $nextcloudFileId, string $nextcloudFilePath = '', string $lastModifiedDate = ''): string
+	public function getAttachmentHash(int $nextcloudFileId, string $nextcloudFilePath = '', string $lastModifiedDate = '', string $visibility = ''): string
 	{
 		return hash('crc32', json_encode([
 			$nextcloudFileId,
 			$nextcloudFilePath,
 			$lastModifiedDate,
+			$visibility,
 		]) ?: '');
 	}
 
@@ -215,18 +225,18 @@ class AttachmentsManager
 	}
 
 	/**
-	 * @param string $fileId the Nextcloud file ID
+	 * @param int $fileId the Nextcloud file ID
 	 * @param int $authorId the bot user that owns WebDav files
 	 *
 	 * @return \WP_Post|null attachment or null when not found
 	 */
-	public function getAttachmentByFileId(string $fileId, int $authorId = -1): \WP_Post|null
+	public function getAttachmentByFileId(int $fileId, int $authorId = -1): \WP_Post|null
 	{
 		return $this->getAttachmentsByFileIds([$fileId], $authorId, 1)[0] ?? null;
 	}
 
 	/**
-	 * @param string[] $fileIds list of Nextcloud file ID's
+	 * @param int[] $fileIds list of Nextcloud file ID's
 	 * @param int $authorId ID of WP user
 	 * @param int $limit number of attachments to return
 	 *
@@ -238,20 +248,23 @@ class AttachmentsManager
 			$authorId = $this->nextcloudBotUserId;
 		}
 
+		/** @var string[] $fileIdList */
+		$fileIdList = array_map(fn ($value) => intval($value), $fileIds);
+
 		return get_posts([
 			'numberposts' => $limit,
 			'author' => $authorId,
 			'post_type' => 'attachment',
 			'meta_key' => config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'),
-			'meta_value' => $fileIds,
+			'meta_value' => $fileIdList,
 		]);
 	}
 
 	/**
-	 * @param string[] $fileIds list of Nextcloud file ID's
+	 * @param int[] $fileIds list of Nextcloud file ID's
 	 * @param int $authorId ID of WP user
 	 *
-	 * @return string[] list of File ID's are not in Wordpress but in the provided $fileIds
+	 * @return int[] list of File ID's are not in Wordpress but in the provided $fileIds
 	 */
 	public function getNonExistingFile(array $fileIds, int $authorId = -1): array
 	{
