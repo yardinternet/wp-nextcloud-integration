@@ -23,9 +23,9 @@ class AssetChecksMiddleware
 
 	public function handle(Request $request, Closure $next): Response
 	{
-		$attachmentPostId = $this->pathGetFilename($request->getPathInfo());
+		$nextcloudFileId = (int) $this->pathGetFilename($request->getPathInfo());
 
-		$wpAttachment = $this->attachments->getAttachmentByFileId($attachmentPostId);
+		$wpAttachment = $this->attachments->getAttachmentByFileId($nextcloudFileId);
 
 		if (false === $this->doesAssetExist($wpAttachment)) {
 			return $this->notFoundResponse();

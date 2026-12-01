@@ -77,7 +77,7 @@ class MediaSynchronizer
 				continue;
 			}
 
-			$hash = $this->attachments->getAttachmentHash($file->id, $this->attachments->getAttachedFilePathFromFile($file), get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s')));
+			$hash = $this->attachments->getAttachmentHash($file->id, $this->attachments->getAttachedFilePathFromFile($file), get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s')), $file->visibility->value);
 
 			if ($this->attachments->isHashValid($attachmentPost, $hash)) {
 				continue;
