@@ -6,7 +6,7 @@ namespace Yard\Nextcloud\Constants;
 
 class NextcloudDataKeys
 {
-	public static string $ID = '{http://owncloud.org/ns}id';
+	public static string $ID = '{http://owncloud.org/ns}fileid';
 	public static string $OWNER_ID = '{http://owncloud.org/ns}owner-id';
 	public static string $FILE_COUNT = '{http://nextcloud.org/ns}contained-file-count';
 	public static string $CHECKSUM = '{http://nextcloud.org/ns}checksum';

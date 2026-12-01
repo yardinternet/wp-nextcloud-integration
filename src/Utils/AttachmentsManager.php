@@ -93,7 +93,7 @@ class AttachmentsManager
 		$metaFieldFileName = $this->setAttachedFileMetadata($postId, $nextcloudFilePath);
 
 		// Add hash to early determine if data has changed
-		$metaFieldHashCreateResult = $this->setHashMetadata($postId, $this->getAttachmentHash($file->id, $nextcloudFilePath, get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s'))));
+		$metaFieldHashCreateResult = $this->setHashMetadata($postId, $this->getAttachmentHash($file->id, $nextcloudFilePath, get_date_from_gmt($file->lastModified->format('Y-m-d H:i:s')), $file->visibility->value));
 
 		// Nextcloud file ID
 		$metaFieldNextcloudFileId = update_post_meta($postId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), $file->id);
@@ -208,12 +208,13 @@ class AttachmentsManager
 	 *
 	 * @return string the hash
 	 */
-	public function getAttachmentHash(string $nextcloudFileId, string $nextcloudFilePath = '', string $lastModifiedDate = ''): string
+	public function getAttachmentHash(string $nextcloudFileId, string $nextcloudFilePath = '', string $lastModifiedDate = '', string $visibility = ''): string
 	{
 		return hash('crc32', json_encode([
 			$nextcloudFileId,
 			$nextcloudFilePath,
 			$lastModifiedDate,
+			$visibility,
 		]) ?: '');
 	}
 
@@ -224,18 +225,18 @@ class AttachmentsManager
 	}
 
 	/**
-	 * @param string $fileId the Nextcloud file ID
+	 * @param int $fileId the Nextcloud file ID
 	 * @param int $authorId the bot user that owns WebDav files
 	 *
 	 * @return \WP_Post|null attachment or null when not found
 	 */
-	public function getAttachmentByFileId(string $fileId, int $authorId = -1): \WP_Post|null
+	public function getAttachmentByFileId(int $fileId, int $authorId = -1): \WP_Post|null
 	{
 		return $this->getAttachmentsByFileIds([$fileId], $authorId, 1)[0] ?? null;
 	}
 
 	/**
-	 * @param string[] $fileIds list of Nextcloud file ID's
+	 * @param int[] $fileIds list of Nextcloud file ID's
 	 * @param int $authorId ID of WP user
 	 * @param int $limit number of attachments to return
 	 *
@@ -257,10 +258,10 @@ class AttachmentsManager
 	}
 
 	/**
-	 * @param string[] $fileIds list of Nextcloud file ID's
+	 * @param int[] $fileIds list of Nextcloud file ID's
 	 * @param int $authorId ID of WP user
 	 *
-	 * @return string[] list of File ID's are not in Wordpress but in the provided $fileIds
+	 * @return int[] list of File ID's are not in Wordpress but in the provided $fileIds
 	 */
 	public function getNonExistingFile(array $fileIds, int $authorId = -1): array
 	{
