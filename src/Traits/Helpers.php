@@ -35,11 +35,11 @@ trait Helpers
 	/**
 	 * @param int $wpAttachmentId ID of Wordpress attachment
 	 *
-	 * @return string Nextcloud file ID
+	 * @return int Nextcloud file ID
 	 */
-	private function getNextcloudFileId(int $wpAttachmentId): string
+	private function getNextcloudFileId(int $wpAttachmentId): int
 	{
-		return get_post_meta($wpAttachmentId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
+		return (int) get_post_meta($wpAttachmentId, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
 	}
 
 	private function pathGetFilename(string $path): string

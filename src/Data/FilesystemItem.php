@@ -17,13 +17,13 @@ use Yard\Nextcloud\Enums\FileVisibility;
 #[MapInputName(KeyMapper::class)]
 class FilesystemItem extends Data
 {
-	public string $id;
+	public int $id;
 	#[WithCast(DateTimeInterfaceCast::class, format: DATE_RFC7231)]
 	#[WithTransformer(DateTimeInterfaceTransformer::class, format: DATE_RFC7231)]
 	public \DateTime $lastModified;
 	public NextcloudUser $owner;
 
-	/** @var Collection<Tag> */
+	/** @var Collection<int, Tag> */
 	public Collection $tags;
 
 	public FileVisibility $visibility;
