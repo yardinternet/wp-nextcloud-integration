@@ -192,11 +192,11 @@ class WebdavManager
 	}
 
 	/**
-	 * @param string $fileId Nextcloud fileId
+	 * @param int $fileId Nextcloud fileId
 	 *
 	 * @return string absolute path to file or empty string if not found
 	 */
-	public function getAbsoluteAssetPathFromFileId(string $fileId): string
+	public function getAbsoluteAssetPathFromFileId(int $fileId): string
 	{
 		// search query
 		$body = [
@@ -254,7 +254,7 @@ class WebdavManager
 	/**
 	 * Use a Nextcloud core API to get previews
 	 */
-	public function getPreview(string $fileId, int $height, int $width): FileData
+	public function getPreview(int $fileId, int $height, int $width): FileData
 	{
 		$previewEndpoint = trailingslashit(config('wp-nextcloud-integration.nextcloud.nextcloud_domain')) . config('wp-nextcloud-integration.nextcloud.nextcloud_preview_endpoint');
 
@@ -296,7 +296,7 @@ class WebdavManager
 		return false;
 	}
 
-	public function delete(string $fileId): bool
+	public function delete(int $fileId): bool
 	{
 		$path = $this->getAbsoluteAssetPathFromFileId($fileId);
 
@@ -322,7 +322,7 @@ class WebdavManager
 		return false;
 	}
 
-	public function changeFileVisibility(string $fileId, FileVisibility $visibility, bool $recursiveCall = false): bool
+	public function changeFileVisibility(int $fileId, FileVisibility $visibility, bool $recursiveCall = false): bool
 	{
 		if (FileVisibility::UNDEFINED === $visibility) {
 			Log::error('Its not allowed to change the file visibility to UNDEFINED');
@@ -479,7 +479,7 @@ class WebdavManager
 		return (int) basename($location);
 	}
 
-	private function getTagsByFileId(string $fileId): Collection|null
+	private function getTagsByFileId(int $fileId): Collection|null
 	{
 		$path = $this->getAbsoluteAssetPathFromFileId($fileId);
 		$fileInformation = $this->getFileInformation($path);
@@ -497,7 +497,7 @@ class WebdavManager
 	 *
 	 * @return bool indicates if delete was successful
 	 */
-	private function deleteTagsFromFile(string $fileId, Collection $tags): bool
+	private function deleteTagsFromFile(int $fileId, Collection $tags): bool
 	{
 		return $tags->every(function (Tag $tag) use ($fileId) {
 			try {

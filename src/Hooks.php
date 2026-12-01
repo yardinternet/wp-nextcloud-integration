@@ -122,7 +122,7 @@ class Hooks
 			return;
 		}
 
-		$attachmentNextcloudFileId = get_post_meta($post_id, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
+		$attachmentNextcloudFileId = (int) get_post_meta($post_id, config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'), true);
 
 		// Delete file from Nextcloud
 		$succes = $this->webdavManager->delete($attachmentNextcloudFileId);

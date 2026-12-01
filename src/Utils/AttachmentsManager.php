@@ -202,13 +202,13 @@ class AttachmentsManager
 	}
 
 	/**
-	 * @param string $nextcloudFileId ID of file in Nextcloud
+	 * @param int $nextcloudFileId ID of file in Nextcloud
 	 * @param string $nextcloudFilePath path in Nextcloud, must be in same, format, as _wp_attached_file value
 	 * @param string $lastModifiedDate make sure this date is in the same format as 'post_date' in the WP post
 	 *
 	 * @return string the hash
 	 */
-	public function getAttachmentHash(string $nextcloudFileId, string $nextcloudFilePath = '', string $lastModifiedDate = '', string $visibility = ''): string
+	public function getAttachmentHash(int $nextcloudFileId, string $nextcloudFilePath = '', string $lastModifiedDate = '', string $visibility = ''): string
 	{
 		return hash('crc32', json_encode([
 			$nextcloudFileId,
@@ -248,12 +248,15 @@ class AttachmentsManager
 			$authorId = $this->nextcloudBotUserId;
 		}
 
+		/** @var string[] $fileIdList */
+		$fileIdList = array_map(fn ($value) => intval($value), $fileIds);
+
 		return get_posts([
 			'numberposts' => $limit,
 			'author' => $authorId,
 			'post_type' => 'attachment',
 			'meta_key' => config('wp-nextcloud-integration.attachment.metakey_nextcloud_file_id'),
-			'meta_value' => $fileIds,
+			'meta_value' => $fileIdList,
 		]);
 	}
 
