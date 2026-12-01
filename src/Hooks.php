@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yard\Nextcloud;
 
 use Illuminate\Support\Facades\App;
-use Webmozart\Assert\Assert;
 use Yard\Hook\Action;
 use Yard\Hook\Filter;
 use Yard\Nextcloud\Enums\AttachmentFormLabels;
 use Yard\Nextcloud\Enums\AttachmentStatuses;
+use Yard\Nextcloud\Enums\FileVisibility;
 use Yard\Nextcloud\Enums\NonceActionLabels;
 use Yard\Nextcloud\Traits\Helpers;
 use Yard\Nextcloud\Traits\UploadAttachment;
@@ -206,21 +206,22 @@ class Hooks
 			return $post;
 		}
 
-		$fileMoved = null;
-		$isPrivate = $this->isAssetPrivate($post['ID']);
+		$currentFileVisibility = $this->getFileVisibility($post['ID']);
 
 		$nextcloudFileId = $this->getNextcloudFileId($post['ID']);
+		$visibility = null;
 
 		switch ($attachment[AttachmentFormLabels::SELECT_KEY->value]) {
 			case AttachmentFormLabels::PUBLIC_ASSET_LABEL->value:
-				if (true === $isPrivate) {
-					$fileMoved = $this->webdavManager->move($nextcloudFileId, config('wp-nextcloud-integration.nextcloud.visibility.public_central_directory'));
+				if (FileVisibility::PUBLIC !== $currentFileVisibility) {
+					// make public
+					$visibility = FileVisibility::PUBLIC;
 				}
 
 				break;
 			case AttachmentFormLabels::PRIVATE_ASSET_LABEL->value:
-				if (false === $isPrivate) {
-					$fileMoved = $this->webdavManager->move($nextcloudFileId, config('wp-nextcloud-integration.nextcloud.visibility.private_central_directory'));
+				if (FileVisibility::PRIVATE !== $currentFileVisibility) {
+					$visibility = FileVisibility::PRIVATE;
 				}
 
 				break;
@@ -228,23 +229,17 @@ class Hooks
 				return $post;
 		}
 
-		// no file moved
-		if (null === $fileMoved) {
+		if (null === $visibility) {
 			return $post;
 		}
 
-		if (false === $fileMoved) {
-			throw new \RuntimeException(__('Something went wrong moving the WebDav file', 'wp-nextcloud-integration'));
+		$isVisibilityChanged = $this->webdavManager->changeFileVisibility($nextcloudFileId, $visibility);
+
+		if (false === $isVisibilityChanged) {
+			throw new \RuntimeException(__('Something went wrong changing the visibility of the file', 'wp-nextcloud-integration'));
 		}
 
-		// update file path in metadata
-		$nextcloudFilePath = config('wp-nextcloud-integration.attachment.metadata_webdav_item_label') . $fileMoved; // $fileMoved starts with /
-		$this->attachmentsManager->setAttachedFileMetadata($post['ID'], $nextcloudFilePath);
-
-		// update hash
-		$date = get_the_date('Y-m-d H:i:s', $post['ID']);
-		Assert::string($date);
-		$this->attachmentsManager->setHashMetadata($post['ID'], $this->attachmentsManager->getAttachmentHash($nextcloudFileId, $nextcloudFilePath, $date));
+		$this->attachmentsManager->setVisibility($post['ID'], $visibility);
 
 		return $post;
 	}

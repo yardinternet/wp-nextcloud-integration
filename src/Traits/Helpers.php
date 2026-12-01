@@ -16,15 +16,20 @@ trait Helpers
 	// checks if asset is in private dir
 	private function isAssetPrivate(int $postId): bool
 	{
-		$visibilityString = get_post_meta($postId, config('wp-nextcloud-integration.attachment.visibility_meta_key_name'), true);
-
-		$visibility = FileVisibility::tryFrom($visibilityString);
+		$visibility = $this->getFileVisibility($postId);
 
 		if (FileVisibility::UNDEFINED === $visibility || null === $visibility) {
 			$visibility = config('wp-nextcloud-integration.nextcloud.visibility.default_visibility');
 		}
 
 		return FileVisibility::PRIVATE === $visibility;
+	}
+
+	private function getFileVisibility(int $postId): FileVisibility|null
+	{
+		$visibilityString = get_post_meta($postId, config('wp-nextcloud-integration.attachment.visibility_meta_key_name'), true);
+
+		return FileVisibility::tryFrom($visibilityString);
 	}
 
 	/**

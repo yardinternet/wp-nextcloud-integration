@@ -23,7 +23,7 @@ class FilesystemItem extends Data
 	public \DateTime $lastModified;
 	public NextcloudUser $owner;
 
-	/** @var Collection<string> */
+	/** @var Collection<Tag> */
 	public Collection $tags;
 
 	public FileVisibility $visibility;
